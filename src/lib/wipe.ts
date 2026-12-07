@@ -11,6 +11,10 @@ const STORAGE_KEYS = [
   'signed-urls:v1', // 사진 주소 (repo.ts)
   'decor-urls:v1', // 꾸미기 사진 주소 (decor.ts)
 ]
+const KEY_PREFIXES = [
+  'route:', // 경로 캐시 (maps.ts)
+  'hours:v1:', // 영업시간 캐시 (placeHours.ts)
+]
 const CACHE_NAMES = [
   'vouchers-v1', // 바우처 파일 원본 (voucherCache.ts)
   'cover-photo', // 커플·꾸미기 사진 파일 (vite.config.ts 서비스워커)
@@ -30,6 +34,16 @@ export async function wipeOnSignOut({
     } catch {
       // 저장소가 막힌 브라우저면 지울 것도 없음
     }
+  }
+  try {
+    const keys: string[] = []
+    for (let i = 0; i < storage.length; i++) {
+      const k = storage.key(i)
+      if (k && KEY_PREFIXES.some((p) => k.startsWith(p))) keys.push(k)
+    }
+    for (const k of keys) storage.removeItem(k)
+  } catch {
+    // 저장소가 막힌 브라우저면 지울 것도 없음
   }
   if (!caches) return
   await Promise.all(CACHE_NAMES.map((name) => caches.delete(name).catch(() => false)))

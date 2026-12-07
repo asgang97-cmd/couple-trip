@@ -38,6 +38,14 @@ describe('wipeOnSignOut', () => {
     expect(storage.getItem('expense-queue:v1')).toBe('[]')
   })
 
+  test('경로·영업시간 캐시도 지운다', async () => {
+    const storage = memoryStorage({ 'route:a>b': '1', 'hours:v1:xyz': '2', member: 'a' })
+    await wipeOnSignOut({ storage, caches: null })
+    expect(storage.getItem('route:a>b')).toBeNull()
+    expect(storage.getItem('hours:v1:xyz')).toBeNull()
+    expect(storage.getItem('member')).toBe('a')
+  })
+
   test('저장소가 막혀도 멈추지 않는다', async () => {
     const storage = memoryStorage()
     storage.removeItem = () => { throw new Error('blocked') }
