@@ -17,12 +17,38 @@ function read(key: string, storage: Storage): QueueOp[] {
   }
 }
 
-function write(key: string, q: QueueOp[], storage: Storage): void {
+const CACHE_PREFIXES = ['route:', 'hours:v1:', 'wx:'] // 다시 받을 수 있는 캐시: 공간이 모자라면 먼저 비움
+
+function clearCaches(storage: Storage): void {
   try {
+    const keys: string[] = []
+    for (let i = 0; i < storage.length; i++) {
+      const k = storage.key(i)
+      if (k && CACHE_PREFIXES.some((p) => k.startsWith(p))) keys.push(k)
+    }
+    keys.forEach((k) => storage.removeItem(k))
+  } catch {
+    // 무시
+  }
+}
+
+/** 저장. 공간이 모자라면 캐시를 비우고 한 번 더. 그래도 안 되면 false */
+function write(key: string, q: QueueOp[], storage: Storage): boolean {
+  const put = () => {
     if (q.length === 0) storage.removeItem(key)
     else storage.setItem(key, JSON.stringify(q))
+  }
+  try {
+    put()
+    return true
   } catch {
-    // 저장 공간이 막혔으면 할 수 있는 게 없음 (화면에는 남아 있음)
+    clearCaches(storage)
+    try {
+      put()
+      return true
+    } catch {
+      return false
+    }
   }
 }
 
@@ -42,19 +68,18 @@ function inFlight(storage: Storage): string | null {
   }
 }
 
-/** 대기열에 넣기. 아직 안 올라간 추가를 지우면 둘 다 그냥 빠짐 (지금 올리는 중이면 지우기를 남김) */
-export function enqueue(op: QueueOp, storage: Storage = globalThis.localStorage): void {
+/** 대기열에 넣기. 아직 안 올라간 추가를 지우면 둘 다 그냥 빠짐 (지금 올리는 중이면 지우기를 남김). 폰 저장 공간이 없어 못 넣으면 false */
+export function enqueue(op: QueueOp, storage: Storage = globalThis.localStorage): boolean {
   const q = loadQueue(storage)
   if (op.op === 'delete' && op.id !== inFlight(storage)) {
     const i = q.findIndex((o) => o.op === 'add' && o.expense.id === op.id)
     if (i >= 0) {
       q.splice(i, 1)
-      write(KEY, q, storage)
-      return
+      return write(KEY, q, storage)
     }
   }
   q.push(op)
-  write(KEY, q, storage)
+  return write(KEY, q, storage)
 }
 
 export type ShownExpense = Expense & { pending: boolean }

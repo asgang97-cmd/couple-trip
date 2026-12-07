@@ -139,3 +139,29 @@ describe('검토 후 안전장치', () => {
     expect(gone).toEqual([])
   })
 })
+
+describe('저장 공간이 가득 찼을 때', () => {
+  function fullStorage(init: Record<string, string>, freeAfterClear: boolean) {
+    const s = memoryStorage(init)
+    const set = s.setItem.bind(s)
+    s.setItem = (k, v) => {
+      const hasCache = [...Array(s.length).keys()].some((i) => /^(route:|hours:v1:|wx:)/.test(s.key(i)!))
+      if (k === 'expense-queue:v1' && (hasCache || !freeAfterClear)) throw new DOMException('full', 'QuotaExceededError')
+      set(k, v)
+    }
+    return s
+  }
+  test('캐시를 비우고 다시 저장함', () => {
+    const s = fullStorage({ 'route:a': 'x', 'hours:v1:b': 'y', 'wx:c': 'z', member: 'a' }, true)
+    expect(enqueue({ op: 'add', expense: E('x') }, s)).toBe(true)
+    expect(loadQueue(s)).toHaveLength(1)
+    expect(s.getItem('route:a')).toBeNull()
+    expect(s.getItem('hours:v1:b')).toBeNull()
+    expect(s.getItem('wx:c')).toBeNull()
+    expect(s.getItem('member')).toBe('a')
+  })
+  test('그래도 안 되면 false', () => {
+    const s = fullStorage({}, false)
+    expect(enqueue({ op: 'add', expense: E('x') }, s)).toBe(false)
+  })
+})
