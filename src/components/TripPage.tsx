@@ -8,7 +8,7 @@ import { useVoucherCache } from '../hooks/useVoucherCache'
 import { newExpense } from '../lib/expenseQueue'
 import { useRate } from '../hooks/useRate'
 import { useTripData } from '../hooks/useTripData'
-import { groupItemsByDay, itemsInTrip, nextSortOrder, toDateString, tripDays } from '../lib/dates'
+import { groupItemsByDay, itemsInTrip, nextSortOrder, sortOrderForSave, toDateString, tripDays } from '../lib/dates'
 import { itemsWithLocation } from '../lib/maps'
 import {
   addComment, coverUrl as getCoverUrl, addExpense, removeDecor, signedUrl, uploadDecor, addPacking, addPackingMany, deleteExpense, deleteComment, deleteItem, deletePacking, deleteVoucher, downloadVoucherFile, updateVoucher, uploadVoucher, ITEM_GONE, CATEGORY_NEEDS_SQL, saveItem, setPackingChecked, setPackingOwner, toggleHeart, updateComment, updateTrip, uploadCover,
@@ -124,9 +124,9 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
   const near = firstLocated ? { lat: firstLocated.lat, lng: firstLocated.lng } : null
 
   async function save(input: ItemInput) {
-    // 다른 날로 옮긴 일정은 그날 맨 뒤로
+    // 다른 날로 옮기거나 다른 날에 새로 넣은 일정은 그날 맨 뒤로
     const original = form?.mode === 'edit' ? form.item : null
-    if (original && original.day !== input.day) input = { ...input, sort_order: nextSortOrder(byDay[input.day] ?? []) }
+    input = { ...input, sort_order: sortOrderForSave(input, original?.day ?? day, byDay) }
     try {
       await saveItem(input)
       setForm(null)

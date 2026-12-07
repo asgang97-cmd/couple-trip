@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { countHiddenItems, daysUntil, groupItemsByDay, itemsInTrip, nextSortOrder, parseLocalDate, toDateString, tripDays, tripPhaseLabel } from './dates'
+import { countHiddenItems, daysUntil, groupItemsByDay, itemsInTrip, nextSortOrder, sortOrderForSave, parseLocalDate, toDateString, tripDays, tripPhaseLabel } from './dates'
 import { makeItem } from '../test-fixtures'
 import type { Item } from './types'
 
@@ -100,5 +100,19 @@ describe('countHiddenItems', () => {
   })
   test('모두 기간 안이면 0', () => {
     expect(countHiddenItems(items, '2027-01-09', '2027-01-14')).toBe(0)
+  })
+})
+
+describe('sortOrderForSave', () => {
+  const it = (day: string, sort_order: number) => ({ day, sort_order }) as never
+  const byDay = { '2027-01-11': [it('2027-01-11', 4)], '2027-01-12': [it('2027-01-12', 2), it('2027-01-12', 7)] }
+  test('같은 날이면 그대로', () => {
+    expect(sortOrderForSave({ day: '2027-01-11', sort_order: 3 }, '2027-01-11', byDay)).toBe(3)
+  })
+  test('폼이 열린 날과 다른 날에 새로 넣으면 그날 맨 뒤', () => {
+    expect(sortOrderForSave({ day: '2027-01-12', sort_order: 1 }, '2027-01-11', byDay)).toBe(8)
+  })
+  test('빈 날로 옮기면 1', () => {
+    expect(sortOrderForSave({ day: '2027-01-13', sort_order: 5 }, '2027-01-11', byDay)).toBe(1)
   })
 })

@@ -73,6 +73,14 @@ export function nextSortOrder(dayItems: Item[]): number {
   return Math.max(0, ...dayItems.map((i) => i.sort_order)) + 1
 }
 
+/**
+ * 저장할 일정의 순서값. 폼이 열린 날(baseDay)이 아닌 날로 저장하면(옮김·새 일정을 다른 날에 넣음) 그날 맨 뒤로.
+ * baseDay는 수정이면 원래 날, 새 일정이면 폼이 열린 날.
+ */
+export function sortOrderForSave<T extends { day: string; sort_order: number }>(input: T, baseDay: string, byDay: Record<string, Item[]>): number {
+  return input.day !== baseDay ? nextSortOrder(byDay[input.day] ?? []) : input.sort_order
+}
+
 /** 기간을 start~end로 바꾸면 밖으로 밀려나(숨겨지)는 일정 개수 */
 export function countHiddenItems(items: Item[], start: string, end: string): number {
   return items.length - itemsInTrip(items, tripDays(start, end)).length
