@@ -59,6 +59,14 @@ export function useExpenses(server: Expense[], offline: boolean, deps: Deps) {
 
   // 서버 목록에 이미 반영된 것은 "방금 올린 것"에서 빼고 보여줌 (남은 것은 다음 올리기 때 정리)
   const serverIds = new Set(server.map((e) => e.id))
+  // 서버가 확인한 것(추가는 목록에 있음, 지우기는 목록에서 사라짐)은 바로 버려서, 나중에 상대가 지워도 되살아나지 않게
+  useEffect(() => {
+    const ids = new Set(server.map((e) => e.id))
+    setSent((s) => {
+      const next = s.filter((o) => (o.op === 'add' ? !ids.has(o.expense.id) : ids.has(o.id)))
+      return next.length === s.length ? s : next
+    })
+  }, [server])
   const notYet = (o: QueueOp) => (o.op === 'add' ? !serverIds.has(o.expense.id) : serverIds.has(o.id))
 
   // 앱을 열 때·인터넷이 돌아올 때 남은 것 올리기

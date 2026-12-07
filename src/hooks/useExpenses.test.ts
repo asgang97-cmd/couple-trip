@@ -104,4 +104,16 @@ describe('useExpenses 다시 시도·깜빡임', () => {
     act(() => result.current.discardFailed('bad'))
     expect(result.current.failed).toEqual([])
   })
+
+  test('올린 지출을 상대가 지운 뒤 다시 살아나지 않음', async () => {
+    const d = deps()
+    const { result, rerender } = renderHook(({ server }) => useExpenses(server, false, d), { initialProps: { server: [] as Expense[] } })
+    act(() => result.current.add(E('x')))
+    await waitFor(() => expect(loadQueue(d.storage)).toEqual([]))
+    expect(result.current.shown.map((e) => e.id)).toEqual(['x'])
+    rerender({ server: [E('x')] }) // 서버가 확인
+    expect(result.current.shown.map((e) => e.id)).toEqual(['x'])
+    rerender({ server: [] }) // 상대가 지움
+    expect(result.current.shown).toEqual([])
+  })
 })
