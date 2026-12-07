@@ -92,7 +92,7 @@ export function ItemCard({
           <span className="time">{item.time ?? '시간 미정'}</span>
           {featured && <span className="lead-badge">{featured}</span>}
         </span>
-        <span className="who" aria-label={`작성: ${theme.names[item.created_by]}`}>{theme.emoji[item.created_by]}</span>
+        <span className="who" role="img" aria-label={`작성: ${theme.names[item.created_by]}`}>{theme.emoji[item.created_by]}</span>
       </div>
       <h3>
         {compact ? (

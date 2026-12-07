@@ -49,7 +49,8 @@ export function ExpenseView({
   const [amount, setAmount] = useState('')
   const [currency, setCurrency] = useState(trip.currency)
   const [paidBy, setPaidBy] = useState<Member>(member)
-  const [day, setDay] = useState(days.includes(defaultDay) ? defaultDay : days[0])
+  const [pickedDay, setDay] = useState(days.includes(defaultDay) ? defaultDay : days[0])
+  const day = days.includes(pickedDay) ? pickedDay : days[0] // 기간이 바뀌어 없어진 날이면 첫날로
   const [memo, setMemo] = useState('')
 
   const value = parseAmount(amount)
@@ -155,7 +156,7 @@ export function ExpenseView({
                 const krw = x.currency === 'KRW' ? null : toKrw(x.amount, x.currency, rate)
                 return (
                   <li key={x.id} aria-label={x.memo || formatMoney(x.amount, x.currency)}>
-                    <span className="expense-who-mark" aria-label={`낸 사람: ${theme.names[x.paid_by]}`}>{theme.emoji[x.paid_by]}</span>
+                    <span className="expense-who-mark" role="img" aria-label={`낸 사람: ${theme.names[x.paid_by]}`}>{theme.emoji[x.paid_by]}</span>
                     <span className="expense-memo">{x.memo || '메모 없음'}</span>
                     {x.pending && <span className="expense-pending">올리기 대기</span>}
                     <span className="expense-amount">
