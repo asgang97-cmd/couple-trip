@@ -7,6 +7,9 @@ import type { Comment, Expense, Heart, Item, PackingItem, Trip, Voucher } from '
 
 type RepoLike = Pick<typeof realRepo, 'fetchTrip' | 'listItems' | 'listHearts' | 'listComments' | 'listPacking' | 'listVouchers' | 'listExpenses' | 'subscribe'>
 
+const FOREGROUND_THROTTLE_MS = 8_000 // 앱으로 돌아올 때 다시 불러오기 최소 간격
+const OFFLINE_RETRY_MS = 30_000 // 오프라인 표시가 켜져 있는 동안 다시 시도 간격
+
 export interface TripData {
   status: 'loading' | 'ready' | 'error'
   trip: Trip | null
@@ -102,10 +105,32 @@ export function useTripData(
   // 인터넷이 돌아와 로그인 정보를 새로 받으면 다시 불러오기 (오프라인 상태 풀기)
   useEffect(() => onAuthRefreshRef.current(() => void reload()), [reload])
 
+  // 앱으로 돌아오면 다시 불러오기 (너무 자주는 말고)
+  const lastForeground = useRef(0)
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      const now = Date.now()
+      if (now - lastForeground.current < FOREGROUND_THROTTLE_MS) return
+      lastForeground.current = now
+      void reload()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [reload])
+
+  // 오프라인으로 표시된 동안엔 30초마다 다시 시도 (한 번 실패했다고 편집이 계속 막히지 않게)
+  const offline = state.offline
+  useEffect(() => {
+    if (!offline) return
+    const timer = setInterval(() => void reload(), OFFLINE_RETRY_MS)
+    return () => clearInterval(timer)
+  }, [offline, reload])
+
   const tripId = state.trip?.id
   useEffect(() => {
     if (!tripId) return
-    return repoRef.current.subscribe(tripId, () => void reload())
+    return repoRef.current.subscribe(tripId, () => void reload(), () => void reload())
   }, [tripId, reload])
 
   return { ...state, reload }

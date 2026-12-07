@@ -329,18 +329,27 @@ async function setDecorSlot(tripId: string, slot: DecorSlot, item: DecorItem | n
 }
 
 /** trips/items/hearts/comments 중 무엇이든 바뀌면 onChange. 반환값을 부르면 구독 해제. */
-export function subscribe(tripId: string, onChange: () => void): () => void {
+export function subscribe(tripId: string, onChange: () => void, onReconnect?: () => void): () => void {
+  // 처음 연결(SUBSCRIBED)은 첫 불러오기가 이미 다루니 건너뛰고, 끊겼다 다시 연결됐을 때만 알림
+  const watch = () => {
+    let seen = false
+    return (status: string) => {
+      if (status !== 'SUBSCRIBED') return
+      if (seen) onReconnect?.()
+      seen = true
+    }
+  }
   const channel = supabase.channel(`trip-${tripId}`)
   for (const table of ['trips', 'items', 'hearts', 'comments']) {
     channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange)
   }
-  channel.subscribe()
+  channel.subscribe(watch())
   // 준비물은 따로: 표가 아직 없어도(SQL 실행 전) 다른 실시간 알림은 멀쩡하게
   // 나중에 생긴 표(준비물·보관함)는 따로: 표가 아직 없어도(SQL 실행 전) 다른 실시간 알림은 멀쩡하게
   const extras = ['packing_items', 'vouchers', 'expenses'].map((table) => {
     const ch = supabase.channel(`trip-${tripId}-${table}`)
     ch.on('postgres_changes', { event: '*', schema: 'public', table }, onChange)
-    ch.subscribe()
+    ch.subscribe(watch())
     return ch
   })
   return () => {

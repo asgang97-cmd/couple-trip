@@ -236,3 +236,61 @@ describe('useTripData 가계부', () => {
     expect(result.current.expenses).toEqual([X])
   })
 })
+
+describe('useTripData 앱으로 돌아옴·재연결·오프라인 재시도', () => {
+  function setVisibility(v: 'visible' | 'hidden') {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  test('앱으로 돌아오면 다시 불러오되 짧은 간격으로는 한 번만', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const { repo } = fakeRepo([[]])
+      const { result } = renderHook(() => useTripData({ repo }))
+      await waitFor(() => expect(result.current.status).toBe('ready'))
+      const base = repo.fetchTrip.mock.calls.length
+      await act(async () => { setVisibility('hidden') })
+      expect(repo.fetchTrip).toHaveBeenCalledTimes(base)
+      await act(async () => { setVisibility('visible') })
+      await waitFor(() => expect(repo.fetchTrip).toHaveBeenCalledTimes(base + 1))
+      await act(async () => { setVisibility('visible') })
+      expect(repo.fetchTrip).toHaveBeenCalledTimes(base + 1)
+      await act(async () => { await vi.advanceTimersByTimeAsync(9_000) })
+      await act(async () => { setVisibility('visible') })
+      await waitFor(() => expect(repo.fetchTrip).toHaveBeenCalledTimes(base + 2))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('실시간 재연결 알림이 오면 다시 불러옴', async () => {
+    const { repo } = fakeRepo([[]])
+    let reconnect: (() => void) | undefined
+    repo.subscribe.mockImplementation(((_id: string, _cb: () => void, onReconnect?: () => void) => {
+      reconnect = onReconnect
+      return () => {}
+    }) as never)
+    const { result } = renderHook(() => useTripData({ repo }))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    const base = repo.fetchTrip.mock.calls.length
+    await act(async () => reconnect!())
+    await waitFor(() => expect(repo.fetchTrip.mock.calls.length).toBe(base + 1))
+  })
+
+  test('오프라인이면 30초마다 다시 시도하고 성공하면 풀림', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const { repo } = fakeRepo([[]])
+      const { result } = renderHook(() => useTripData({ repo }))
+      await waitFor(() => expect(result.current.status).toBe('ready'))
+      repo.fetchTrip.mockRejectedValueOnce(new Error('flaky'))
+      await act(async () => { await result.current.reload() })
+      expect(result.current.offline).toBe(true)
+      await act(async () => { await vi.advanceTimersByTimeAsync(31_000) })
+      await waitFor(() => expect(result.current.offline).toBe(false))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
