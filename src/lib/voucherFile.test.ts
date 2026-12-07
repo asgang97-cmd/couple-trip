@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { checkFile, kindOf, MAX_BYTES, titleOf } from './voucherFile'
+import { checkFile, kindOf, MAX_BYTES, MAX_IMAGE_BYTES, titleOf } from './voucherFile'
 
 const f = (name: string, type: string, size = 10) => {
   const file = new File(['x'], name, { type })
@@ -21,8 +21,10 @@ describe('voucherFile', () => {
     expect(titleOf('.pdf')).toBe('바우처')
   })
 
-  test('10MB 넘거나 모르는 파일은 이유를 알려줌', () => {
-    expect(checkFile(f('a.pdf', 'application/pdf', MAX_BYTES + 1))).toBe('10MB보다 큰 파일은 올릴 수 없어요')
+  test('큰 PDF·너무 큰 사진·모르는 파일은 이유를 알려줌 (사진은 줄여서 올리니 10MB가 넘어도 됨)', () => {
+    expect(checkFile(f('a.pdf', 'application/pdf', MAX_BYTES + 1))).toBe('10MB보다 큰 PDF는 올릴 수 없어요')
+    expect(checkFile(f('a.jpg', 'image/jpeg', MAX_BYTES + 1))).toBeNull()
+    expect(checkFile(f('a.jpg', 'image/jpeg', MAX_IMAGE_BYTES + 1))).toBe('40MB보다 큰 사진은 올릴 수 없어요')
     expect(checkFile(f('a.txt', 'text/plain'))).toBe('사진(JPG, PNG)이나 PDF만 올릴 수 있어요')
     expect(checkFile(f('a.jpg', 'image/jpeg'))).toBeNull()
   })

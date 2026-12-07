@@ -1,6 +1,7 @@
 // 올릴 바우처 파일 준비: 사진은 JPEG로 줄이고, PDF는 글자(일정 추천용)와 페이지 그림(오프라인 보기용)을 만든다.
 
-export const MAX_BYTES = 10 * 1024 * 1024
+export const MAX_BYTES = 10 * 1024 * 1024 // PDF (원본 그대로 올라감)
+export const MAX_IMAGE_BYTES = 40 * 1024 * 1024 // 사진은 줄여서 올라가니 느슨하게
 const MAX_PAGES = 10 // 페이지 그림은 앞 10쪽까지 (오프라인 보기용)
 const IMAGE_MAX = 2000 // 사진 긴 변 (QR이 선명하게)
 const PAGE_WIDTH = 1600 // PDF 페이지 그림 너비
@@ -22,7 +23,9 @@ export function titleOf(name: string): string {
 /** 올릴 수 없는 파일이면 이유, 괜찮으면 null */
 export function checkFile(file: File): string | null {
   if (!kindOf(file)) return '사진(JPG, PNG)이나 PDF만 올릴 수 있어요'
-  if (file.size > MAX_BYTES) return '10MB보다 큰 파일은 올릴 수 없어요'
+  if (kindOf(file) === 'pdf') {
+    if (file.size > MAX_BYTES) return '10MB보다 큰 PDF는 올릴 수 없어요'
+  } else if (file.size > MAX_IMAGE_BYTES) return '40MB보다 큰 사진은 올릴 수 없어요'
   return null
 }
 
