@@ -57,7 +57,7 @@ export function TripSettings({ trip, items, onSave, onClose, onOpenDecor }: Prop
   }
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div className="sheet-backdrop">
       <form className="sheet stack" onSubmit={submit} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>여행 설정</h2>

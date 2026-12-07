@@ -109,7 +109,7 @@ export function ItemForm({ trip, days, day, member, nextSortOrder, initial, allI
   }
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div className="sheet-backdrop">
       <form className="sheet stack" onSubmit={submit} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{initial ? '일정 수정' : '일정 추가'}</h2>

@@ -267,3 +267,15 @@ describe('ItemForm 종류', () => {
     expect(pick('🍜 식사')).toHaveAttribute('aria-pressed', 'true')
   })
 })
+
+describe('ItemForm 바깥 탭', () => {
+  test('바깥(배경)을 눌러도 닫히지 않고, 닫기 버튼으로만 닫힘', async () => {
+    const onClose = vi.fn()
+    const { container } = render(<ItemForm trip={TRIP} days={DAYS} day={DAY} member="b" nextSortOrder={3} onSave={async () => {}} onClose={onClose} />)
+    await userEvent.type(screen.getByLabelText('장소'), '센소지')
+    await userEvent.click(container.querySelector('.sheet-backdrop')!)
+    expect(onClose).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: '닫기' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})

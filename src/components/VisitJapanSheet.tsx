@@ -173,7 +173,7 @@ export function VisitJapanSheet({
   }
 
   return (
-    <div className="sheet-backdrop" onClick={close}>
+    <div className="sheet-backdrop">
       <div className="sheet stack vjw" role="dialog" aria-label="비짓재팬 준비" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>비짓재팬 준비</h2>
