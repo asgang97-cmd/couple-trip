@@ -619,3 +619,10 @@ button[aria-pressed='false'] .hearts { color: var(--color-ink-2); }
 .cat-list .item-list:last-child::before { bottom: var(--space-3xl); }
 /* 다음 일정 카드: 하트·댓글·수정을 왼쪽에 모아, 오른쪽 아래 떠 있는 + 버튼에 가리지 않게 */
 .card.featured .card-actions .spacer { display: none; }
+
+/* ── 하트 퐁 (clay 리디자인에서 더함) ───────────────── */
+.heart-btn { position: relative; overflow: visible; }
+.burst-host { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.burst { position: absolute; left: -5px; top: -8px; color: var(--color-blush); font-size: var(--text-xs); line-height: 1; animation: burst 700ms var(--ease-out) forwards; }
+.tone-pink .burst { color: var(--card-on-light); }
+@keyframes burst { from { transform: translate(0, 0) scale(0.4); opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(1); opacity: 0; } }

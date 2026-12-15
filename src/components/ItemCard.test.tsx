@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { directionsUrl } from '../lib/maps'
 import { TRIP, makeItem } from '../test-fixtures'
 import { theme } from '../theme'
@@ -175,5 +175,23 @@ describe('ItemCard 접힌 카드 조각 하나 (clay)', () => {
   test('접힌 카드: 경고·댓글 없으면 비용', () => {
     render(<ItemCard {...base} item={item} compact />)
     expect(screen.getByText(/¥3,000/)).toBeInTheDocument()
+  })
+})
+
+describe('ItemCard 하트 퐁', () => {
+  const item = makeItem({ id: 'it' })
+  afterEach(() => {
+    // @ts-expect-error matchMedia 없는 상태로 되돌림
+    delete window.matchMedia
+  })
+  test('하트를 켤 때만 퐁', async () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener() {}, removeEventListener() {} }) as never
+    const { container, rerender } = render(<ItemCard {...base} item={item} />)
+    await userEvent.click(screen.getByRole('button', { name: '하트' }))
+    expect(container.querySelectorAll('.burst')).toHaveLength(7)
+    rerender(<ItemCard {...base} item={item} hearts={[{ item_id: 'it', member: 'a' }]} />)
+    await new Promise((r) => setTimeout(r, 760))
+    await userEvent.click(screen.getByRole('button', { name: '하트' }))
+    expect(container.querySelectorAll('.burst')).toHaveLength(0)
   })
 })

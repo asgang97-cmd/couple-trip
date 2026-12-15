@@ -7,7 +7,9 @@ import { formatMoney, toKrw } from '../lib/money'
 import type { Comment, Heart, Item, Member, Trip, Voucher } from '../lib/types'
 import { theme } from '../theme'
 import { CommentThread } from './CommentThread'
+import { HeartBurst } from './HeartBurst'
 import { Icon } from './Icon'
+import { motionOk } from '../lib/motion'
 import { Mascot } from './Mascot'
 
 interface Props {
@@ -81,6 +83,7 @@ export function ItemCard({
 }: Props) {
   const [showComments, setShowComments] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [burst, setBurst] = useState(0) // 하트를 켤 때마다 1씩: 하트 퐁
   const open = !compact || expanded
   const mine = hearts.some((h) => h.member === member)
 
@@ -164,8 +167,18 @@ export function ItemCard({
         </label>
       </div>
       <div className="card-actions">
-        <button type="button" className="ghost" aria-label="하트" aria-pressed={mine} disabled={disabled} onClick={() => void onToggleHeart(!mine)}>
+        <button type="button" className="ghost heart-btn" aria-label="하트" aria-pressed={mine} disabled={disabled} onClick={(e) => {
+          if (!mine) {
+            setBurst((b) => b + 1)
+            const icon = e.currentTarget.querySelector('.hearts')
+            if (motionOk() && icon && typeof icon.animate === 'function') {
+              icon.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' })
+            }
+          }
+          void onToggleHeart(!mine)
+        }}>
           <HeartLabel hearts={hearts} />
+          <HeartBurst fire={burst} />
         </button>
         <button type="button" className="ghost" aria-label={`댓글 ${comments.length}개`} aria-expanded={showComments} onClick={() => setShowComments((v) => !v)}>
           <Icon name="chat" /> {comments.length}
