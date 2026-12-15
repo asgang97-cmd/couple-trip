@@ -246,12 +246,16 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; bo
   border-radius: var(--radius-feature);
   padding: var(--space-lg);
 }
-.tone-teal { background: var(--card-teal); color: var(--card-on-teal); }
-.tone-pink { background: var(--card-pink); }
-.tone-lavender { background: var(--card-lavender); }
-.tone-peach { background: var(--card-peach); }
-.tone-ochre { background: var(--card-ochre); }
-.tone-cream { background: var(--card-cream); }
+/* 2026-12-15 사용자 요청: 색 카드 대신 반투명 (유리처럼 뒤가 살짝 비침). 다음 일정은 조금 더 진하게 */
+.card[class*='tone-'] {
+  background: oklch(100% 0 0 / 0.5);
+  color: var(--color-ink);
+  border: 1px solid oklch(100% 0 0 / 0.7);
+  box-shadow: 0 4px 18px oklch(27% 0.035 50 / 0.08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+.card.tone-teal { background: oklch(100% 0 0 / 0.72); border-color: color-mix(in oklab, var(--color-accent) 35%, transparent); }
 .card-head { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); }
 .card .when { display: flex; align-items: center; gap: var(--space-2xs); }
 .card .time { font-family: var(--font-display); font-size: var(--text-md); line-height: 1.2; color: inherit; opacity: 0.85; font-variant-numeric: tabular-nums; }
@@ -275,8 +279,7 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; bo
 .card .card-actions { margin: 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-xs)); }
 .card .card-actions button.ghost { color: inherit; opacity: 0.9; }
 .card .card-actions button.ghost:hover { background: color-mix(in oklab, currentColor 12%, transparent); }
-.tone-teal .hearts { color: var(--card-pink); }
-.tone-pink .hearts { color: var(--card-on-light); } /* 분홍 위 분홍 하트는 안 보여서 */
+.card .hearts { color: var(--card-pink); }
 .card button[aria-pressed='false'] .hearts { color: inherit; }
 .card .row-sub { color: var(--color-ink-2); font-size: var(--text-md); }
 /* 카드 모서리 캐릭터 사진 (clay 마스코트 자리) */
@@ -621,7 +624,6 @@ button[aria-pressed='false'] .hearts { color: var(--color-ink-2); }
 .heart-btn { position: relative; overflow: visible; }
 .burst-host { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
 .burst { position: absolute; left: -5px; top: -8px; color: var(--color-blush); font-size: var(--text-xs); line-height: 1; animation: burst 700ms var(--ease-out) forwards; }
-.tone-pink .burst { color: var(--card-on-light); }
 @keyframes burst { from { transform: translate(0, 0) scale(0.4); opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(1); opacity: 0; } }
 
 /* ── 하루 끝 띠 (clay 마무리 띠) ─────────────────────── */
