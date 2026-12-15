@@ -91,3 +91,13 @@ npm run lint       # 코드 검사
 - **기본 커버 사진:** 앱에서 📷로 올리면 그게 보여요. 올리기 전 기본 사진을 쓰려면
   `public/cover.jpg`를 넣고 `src/theme.ts`의 `coverPhoto`를 `'/cover.jpg'`로 바꾸세요.
 - 설계·계획 문서: `docs/superpowers/specs`, `docs/superpowers/plans`
+
+## 디자인 되돌리기 (2026-12-15 clay 리디자인)
+
+컬러 카드 디자인이 마음에 안 들면 예전 디자인으로 돌아갈 수 있어요. 예전 디자인은 git 태그 `before-clay`에 그대로 남아 있어요.
+
+- **아직 main에 합치기 전이면:** 아무것도 안 해도 돼요. `feat/clay-redesign` 가지를 합치지 않으면 앱은 예전 모습 그대로예요.
+- **main에 합친 뒤라면:** Claude에게 "clay 디자인 되돌려줘"라고 말하세요. Claude가 합친 기록(merge 커밋)을 찾아서
+  `git revert -m 1 <merge 커밋>`을 실행해요. 기록을 지우지 않고 "되돌리는 새 커밋"을 하나 더 만드는 방식이라, 나중에 다시 켤 수도 있어요.
+  그다음 터미널에서 직접 `! git push`를 입력하면 Vercel이 예전 디자인으로 다시 배포해요.
+- 예전 모습을 미리 보고 싶으면 `git checkout before-clay`(보고 나서 `git checkout main`).

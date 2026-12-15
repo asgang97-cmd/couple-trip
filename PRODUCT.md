@@ -34,6 +34,8 @@ web
 - 직접 넣은 캐릭터·배경 사진(꾸미기, `trips.decor`)
 저작권 캐릭터(치이카와 등)는 그리지 않는다. 캐릭터는 사용자가 사진으로 넣는다.
 
+2026-12-15: "밋밋해서 선물 느낌이 났으면, 귀엽고 세련되고 최신화된 느낌" → awesome-design-md의 clay를 참고한 컬러 카드 리디자인(위 약속은 그대로). 이전 디자인은 git 태그 `before-clay`.
+
 ## Evidence on Hand
 실제 여행 데이터는 Supabase에만 있다. 화면 확인용 가짜 데이터: `.hallmark/preview/fakeRepo.ts`(도쿄 여행, 일정 6개). 이름: 밍석(a), 밍하(b).
 

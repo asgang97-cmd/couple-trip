@@ -1,58 +1,301 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-18T00:00:00Z",
+  "generatedAt": "2026-12-15T00:00:00Z",
   "title": "Design System: 우리 여행 (couple-trip)",
   "extensions": {
     "colorMeta": {
-      "cream-paper": { "role": "neutral", "displayName": "Cream Paper 만쥬 크림", "canonical": "oklch(97% 0.016 80)", "tonalRamp": ["oklch(15% 0.01 80)", "oklch(27% 0.014 80)", "oklch(40% 0.016 80)", "oklch(53% 0.018 80)", "oklch(66% 0.018 80)", "oklch(79% 0.018 80)", "oklch(90% 0.017 80)", "oklch(97% 0.016 80)"] },
-      "toasted-cream": { "role": "neutral", "displayName": "Toasted Cream", "canonical": "oklch(94% 0.026 76)", "tonalRamp": ["oklch(15% 0.015 76)", "oklch(27% 0.02 76)", "oklch(40% 0.024 76)", "oklch(53% 0.026 76)", "oklch(66% 0.026 76)", "oklch(79% 0.026 76)", "oklch(88% 0.026 76)", "oklch(94% 0.026 76)"] },
-      "golden-crust": { "role": "neutral", "displayName": "Golden Crust", "canonical": "oklch(90% 0.038 72)" },
-      "chestnut-ink": { "role": "neutral", "displayName": "Chestnut Ink", "canonical": "oklch(27% 0.035 50)", "tonalRamp": ["oklch(15% 0.02 50)", "oklch(27% 0.035 50)", "oklch(40% 0.035 50)", "oklch(48% 0.03 55)", "oklch(60% 0.04 60)", "oklch(74% 0.035 65)", "oklch(86% 0.03 70)", "oklch(95% 0.015 75)"] },
-      "chestnut-ink-soft": { "role": "neutral", "displayName": "Chestnut Ink Soft", "canonical": "oklch(40% 0.035 50)" },
-      "muted-bark": { "role": "neutral", "displayName": "Muted Bark", "canonical": "oklch(48% 0.03 55)" },
-      "crumb-rule": { "role": "neutral", "displayName": "Crumb Rule", "canonical": "oklch(86% 0.03 70)" },
-      "field-edge": { "role": "neutral", "displayName": "Field Edge", "canonical": "oklch(60% 0.04 60)" },
-      "chestnut-shell": { "role": "primary", "displayName": "Chestnut Shell 밤 껍질", "canonical": "oklch(46% 0.09 50)", "tonalRamp": ["oklch(18% 0.04 50)", "oklch(28% 0.065 50)", "oklch(40% 0.085 48)", "oklch(46% 0.09 50)", "oklch(58% 0.085 55)", "oklch(70% 0.07 62)", "oklch(82% 0.05 70)", "oklch(94% 0.02 76)"] },
-      "chestnut-shell-deep": { "role": "primary", "displayName": "Chestnut Shell Deep", "canonical": "oklch(40% 0.085 48)" },
-      "on-chestnut": { "role": "primary", "displayName": "On Chestnut", "canonical": "oklch(98% 0.012 80)" },
-      "focus-ember": { "role": "primary", "displayName": "Focus Ember", "canonical": "oklch(50% 0.14 45)" },
-      "cheek-blush": { "role": "secondary", "displayName": "Cheek Blush 볼터치 분홍", "canonical": "oklch(58% 0.19 3)", "tonalRamp": ["oklch(20% 0.07 3)", "oklch(32% 0.12 3)", "oklch(45% 0.16 3)", "oklch(58% 0.19 3)", "oklch(70% 0.14 3)", "oklch(84% 0.09 3)", "oklch(90% 0.05 3)", "oklch(94% 0.03 3)"] },
-      "cheek-blush-soft": { "role": "secondary", "displayName": "Cheek Blush Soft", "canonical": "oklch(84% 0.09 3)" },
-      "cheek-blush-wash": { "role": "secondary", "displayName": "Cheek Blush Wash", "canonical": "oklch(94% 0.03 3)" },
-      "baked-dot": { "role": "neutral", "displayName": "Baked Dot", "canonical": "oklch(80% 0.07 70)" },
-      "cover-fallback-gold": { "role": "neutral", "displayName": "Cover Fallback Gold", "canonical": "oklch(66% 0.09 62)" },
-      "error-red": { "role": "neutral", "displayName": "Error Red", "canonical": "oklch(50% 0.18 27)" },
-      "photo-scrim": { "role": "neutral", "displayName": "Photo Scrim", "canonical": "oklch(20% 0.03 45 / 0.72)" },
-      "photo-glass": { "role": "neutral", "displayName": "Photo Glass", "canonical": "oklch(20% 0.03 45 / 0.42)" },
-      "sheet-backdrop": { "role": "neutral", "displayName": "Sheet Backdrop", "canonical": "oklch(20% 0.03 45 / 0.4)" },
-      "photo-veil": { "role": "neutral", "displayName": "Photo Veil", "canonical": "oklch(97% 0.016 80 / 0.86)" },
-      "viewer-white": { "role": "neutral", "displayName": "Viewer White", "canonical": "oklch(99.5% 0.004 80)" }
+      "cream-paper": {
+        "role": "neutral",
+        "displayName": "Cream Paper 만쥬 크림",
+        "canonical": "oklch(97% 0.016 80)",
+        "tonalRamp": [
+          "oklch(15% 0.01 80)",
+          "oklch(27% 0.014 80)",
+          "oklch(40% 0.016 80)",
+          "oklch(53% 0.018 80)",
+          "oklch(66% 0.018 80)",
+          "oklch(79% 0.018 80)",
+          "oklch(90% 0.017 80)",
+          "oklch(97% 0.016 80)"
+        ]
+      },
+      "toasted-cream": {
+        "role": "neutral",
+        "displayName": "Toasted Cream",
+        "canonical": "oklch(94% 0.026 76)",
+        "tonalRamp": [
+          "oklch(15% 0.015 76)",
+          "oklch(27% 0.02 76)",
+          "oklch(40% 0.024 76)",
+          "oklch(53% 0.026 76)",
+          "oklch(66% 0.026 76)",
+          "oklch(79% 0.026 76)",
+          "oklch(88% 0.026 76)",
+          "oklch(94% 0.026 76)"
+        ]
+      },
+      "golden-crust": {
+        "role": "neutral",
+        "displayName": "Golden Crust",
+        "canonical": "oklch(90% 0.038 72)"
+      },
+      "chestnut-ink": {
+        "role": "neutral",
+        "displayName": "Chestnut Ink",
+        "canonical": "oklch(27% 0.035 50)",
+        "tonalRamp": [
+          "oklch(15% 0.02 50)",
+          "oklch(27% 0.035 50)",
+          "oklch(40% 0.035 50)",
+          "oklch(48% 0.03 55)",
+          "oklch(60% 0.04 60)",
+          "oklch(74% 0.035 65)",
+          "oklch(86% 0.03 70)",
+          "oklch(95% 0.015 75)"
+        ]
+      },
+      "chestnut-ink-soft": {
+        "role": "neutral",
+        "displayName": "Chestnut Ink Soft",
+        "canonical": "oklch(40% 0.035 50)"
+      },
+      "muted-bark": {
+        "role": "neutral",
+        "displayName": "Muted Bark",
+        "canonical": "oklch(48% 0.03 55)"
+      },
+      "crumb-rule": {
+        "role": "neutral",
+        "displayName": "Crumb Rule",
+        "canonical": "oklch(86% 0.03 70)"
+      },
+      "field-edge": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "oklch(60% 0.04 60)"
+      },
+      "chestnut-shell": {
+        "role": "primary",
+        "displayName": "Chestnut Shell 밤 껍질",
+        "canonical": "oklch(46% 0.09 50)",
+        "tonalRamp": [
+          "oklch(18% 0.04 50)",
+          "oklch(28% 0.065 50)",
+          "oklch(40% 0.085 48)",
+          "oklch(46% 0.09 50)",
+          "oklch(58% 0.085 55)",
+          "oklch(70% 0.07 62)",
+          "oklch(82% 0.05 70)",
+          "oklch(94% 0.02 76)"
+        ]
+      },
+      "chestnut-shell-deep": {
+        "role": "primary",
+        "displayName": "Chestnut Shell Deep",
+        "canonical": "oklch(40% 0.085 48)"
+      },
+      "on-chestnut": {
+        "role": "primary",
+        "displayName": "On Chestnut",
+        "canonical": "oklch(98% 0.012 80)"
+      },
+      "focus-ember": {
+        "role": "primary",
+        "displayName": "Focus Ember",
+        "canonical": "oklch(50% 0.14 45)"
+      },
+      "cheek-blush": {
+        "role": "secondary",
+        "displayName": "Cheek Blush 볼터치 분홍",
+        "canonical": "oklch(58% 0.19 3)",
+        "tonalRamp": [
+          "oklch(20% 0.07 3)",
+          "oklch(32% 0.12 3)",
+          "oklch(45% 0.16 3)",
+          "oklch(58% 0.19 3)",
+          "oklch(70% 0.14 3)",
+          "oklch(84% 0.09 3)",
+          "oklch(90% 0.05 3)",
+          "oklch(94% 0.03 3)"
+        ]
+      },
+      "cheek-blush-soft": {
+        "role": "secondary",
+        "displayName": "Cheek Blush Soft",
+        "canonical": "oklch(84% 0.09 3)"
+      },
+      "cheek-blush-wash": {
+        "role": "secondary",
+        "displayName": "Cheek Blush Wash",
+        "canonical": "oklch(94% 0.03 3)"
+      },
+      "baked-dot": {
+        "role": "neutral",
+        "displayName": "Baked Dot",
+        "canonical": "oklch(80% 0.07 70)"
+      },
+      "cover-fallback-gold": {
+        "role": "neutral",
+        "displayName": "Cover Fallback Gold",
+        "canonical": "oklch(66% 0.09 62)"
+      },
+      "error-red": {
+        "role": "neutral",
+        "displayName": "Error Red",
+        "canonical": "oklch(50% 0.18 27)"
+      },
+      "photo-scrim": {
+        "role": "neutral",
+        "displayName": "Photo Scrim",
+        "canonical": "oklch(20% 0.03 45 / 0.72)"
+      },
+      "photo-glass": {
+        "role": "neutral",
+        "displayName": "Photo Glass",
+        "canonical": "oklch(20% 0.03 45 / 0.42)"
+      },
+      "sheet-backdrop": {
+        "role": "neutral",
+        "displayName": "Sheet Backdrop",
+        "canonical": "oklch(20% 0.03 45 / 0.4)"
+      },
+      "photo-veil": {
+        "role": "neutral",
+        "displayName": "Photo Veil",
+        "canonical": "oklch(97% 0.016 80 / 0.86)"
+      },
+      "viewer-white": {
+        "role": "neutral",
+        "displayName": "Viewer White",
+        "canonical": "oklch(99.5% 0.004 80)"
+      },
+      "card-teal": {
+        "role": "accent",
+        "displayName": "Card Teal 진청록 (clay)",
+        "canonical": "#1a3a3a"
+      },
+      "card-pink": {
+        "role": "accent",
+        "displayName": "Card Pink 분홍 (clay)",
+        "canonical": "#ff4d8b"
+      },
+      "card-lavender": {
+        "role": "accent",
+        "displayName": "Card Lavender 라벤더 (clay)",
+        "canonical": "#b8a4ed"
+      },
+      "card-peach": {
+        "role": "accent",
+        "displayName": "Card Peach 피치 (clay)",
+        "canonical": "#ffb084"
+      },
+      "card-ochre": {
+        "role": "accent",
+        "displayName": "Card Ochre 황토 (clay)",
+        "canonical": "#e8b94a"
+      },
+      "card-on-teal": {
+        "role": "neutral",
+        "displayName": "On Teal",
+        "canonical": "#fffaf0"
+      },
+      "card-on-light": {
+        "role": "neutral",
+        "displayName": "On Light Card",
+        "canonical": "#2f231c"
+      },
+      "surface-soft": {
+        "role": "neutral",
+        "displayName": "Surface Soft",
+        "canonical": "color-mix(in oklab, cream-paper 50%, toasted-cream)"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display (손글씨)", "purpose": "다음 일정 카드의 시간 숫자 하나." },
-      "headline": { "displayName": "Headline (손글씨)", "purpose": "다음 일정 장소 이름, 커버 D-day, 가계부 총액, 가운데 화면 제목." },
-      "title": { "displayName": "Title (손글씨)", "purpose": "보통 카드의 장소·시간, 커버 여행 이름, 아래 창 제목." },
-      "title-small": { "displayName": "Title Small (손글씨)", "purpose": "한 줄 일정의 시간, 묶음 제목, 빈 화면 제목." },
-      "body": { "displayName": "Body (손글씨)", "purpose": "메모, 금액, 버튼 글자, 입력칸. 16px 이상." },
-      "label": { "displayName": "Label (손글씨)", "purpose": "종류 알약, 경고 띠, 보조 줄, 탭바 글자." },
-      "label-small": { "displayName": "Label Small (손글씨 400)", "purpose": "다음 일정 표시, 작은 안내." }
+      "display": {
+        "displayName": "Display (손글씨)",
+        "purpose": "다음 일정 카드의 시간 숫자 하나."
+      },
+      "headline": {
+        "displayName": "Headline (손글씨)",
+        "purpose": "다음 일정 장소 이름, 커버 D-day, 가계부 총액, 가운데 화면 제목."
+      },
+      "title": {
+        "displayName": "Title (손글씨)",
+        "purpose": "보통 카드의 장소·시간, 커버 여행 이름, 아래 창 제목."
+      },
+      "title-small": {
+        "displayName": "Title Small (손글씨)",
+        "purpose": "한 줄 일정의 시간, 묶음 제목, 빈 화면 제목."
+      },
+      "body": {
+        "displayName": "Body (손글씨)",
+        "purpose": "메모, 금액, 버튼 글자, 입력칸. 16px 이상."
+      },
+      "label": {
+        "displayName": "Label (손글씨)",
+        "purpose": "종류 알약, 경고 띠, 보조 줄, 탭바 글자."
+      },
+      "label-small": {
+        "displayName": "Label Small (손글씨 400)",
+        "purpose": "다음 일정 표시, 작은 안내."
+      }
     },
-    "shadows": [
-      { "name": "lit-card", "value": "0 12px 24px -16px oklch(27% 0.035 50 / 0.5)", "purpose": "다음 일정 카드 한 장에만." },
-      { "name": "floating-add", "value": "0 12px 22px -12px oklch(27% 0.035 50 / 0.6)", "purpose": "떠 있는 둥근 일정 추가 버튼." },
-      { "name": "tab-bar-lift", "value": "0 -8px 20px -16px oklch(27% 0.035 50 / 0.4)", "purpose": "아래 고정 탭바 윗선." }
-    ],
+    "shadows": [],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "버튼 색 바뀜, 누름, 캐릭터 폴짝 등 기본 전환." },
-      { "name": "ease-in-out", "value": "cubic-bezier(0.65, 0, 0.35, 1)", "purpose": "불러오는 중 캐릭터가 계속 뛰는 반복 동작." },
-      { "name": "dur-micro", "value": "120ms", "purpose": "누를 때 1px 내려감." },
-      { "name": "dur-short", "value": "220ms", "purpose": "바탕색 바뀜, 접기 화살표 회전." },
-      { "name": "dur-long", "value": "420ms", "purpose": "고른 날짜 알약에 캐릭터가 폴짝 들어옴(hop-in)." }
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "버튼 색 바뀜, 누름, 캐릭터 폴짝 등 기본 전환."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "불러오는 중 캐릭터가 계속 뛰는 반복 동작."
+      },
+      {
+        "name": "dur-micro",
+        "value": "120ms",
+        "purpose": "누를 때 1px 내려감."
+      },
+      {
+        "name": "dur-short",
+        "value": "220ms",
+        "purpose": "바탕색 바뀜, 접기 화살표 회전."
+      },
+      {
+        "name": "dur-long",
+        "value": "420ms",
+        "purpose": "고른 날짜 알약에 캐릭터가 폴짝 들어옴(hop-in)."
+      },
+      {
+        "name": "card-in",
+        "value": "650ms cubic-bezier(0.34, 1.56, 0.64, 1), 70ms씩 늦게",
+        "purpose": "일정 카드 등장: 목록이 새로 생길 때만(처음 열 때, 날짜·종류 바꿀 때)."
+      },
+      {
+        "name": "count-up",
+        "value": "1000ms ease-out cubic",
+        "purpose": "D-day 배지, 이 날 금액. 처음 그릴 때 한 번."
+      },
+      {
+        "name": "heart-burst",
+        "value": "700ms ease-out + 하트 1.45배 420ms spring",
+        "purpose": "하트를 켤 때만."
+      }
     ],
     "breakpoints": [
-      { "name": "container", "value": "480px" },
-      { "name": "phone", "value": "40rem" },
-      { "name": "tablet", "value": "60rem" }
+      {
+        "name": "container",
+        "value": "480px"
+      },
+      {
+        "name": "phone",
+        "value": "40rem"
+      },
+      {
+        "name": "tablet",
+        "value": "60rem"
+      }
     ]
   },
   "components": [
@@ -60,7 +303,7 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "주요 행동 하나. 밤색 알약, 손글씨.",
+      "description": "주요 행동 하나. 진한 밤색 12px 둥근 네모, 손글씨 (clay).",
       "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z\"/></svg>여기로 길찾기</button>",
       "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--color-accent, oklch(46% 0.09 50)); border-radius: 999px; background: var(--color-accent, oklch(46% 0.09 50)); color: var(--color-accent-ink, oklch(98% 0.012 80)); font-family: 'Ongeulip Daerong', 'Apple SD Gothic Neo', sans-serif; font-size: 1.0625rem; cursor: pointer; transition: background-color 220ms cubic-bezier(0.16,1,0.3,1), transform 120ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-primary:hover { background: var(--color-accent-2, oklch(40% 0.085 48)); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-focus, oklch(50% 0.14 45)); outline-offset: 2px; }"
     },
@@ -138,8 +381,8 @@
     }
   ],
   "narrative": {
-    "northStar": "만쥬 가게의 출발 안내판",
-    "overview": "크림색 종이 위에 밤색 잉크로 쓴, 두 사람만의 여행 안내판이다. 따뜻함은 만쥬 가게(크림 바탕, 노릇한 밤색, 볼 빨간 분홍)에서 오고, 규율은 출발 안내판에서 온다: 시간은 한 열에 줄을 맞추고, 지금 다음 것 하나만 불이 켜지고, 경고는 늘 같은 분홍 띠로 나온다. 화면은 아이폰 한 손 보기(폭 480px 이하)를 기준으로 만든 한 줄 세로 흐름이다.\n\n앱의 모든 글자는 손글씨(온글잎 대롱체)다 (사용자 요청 2026-11-18). 손글씨는 같은 크기에서 보통 글꼴보다 작아 보여서, 읽는 글도 넉넉한 크기로 놓는다.\n\n화면의 주인공은 두 사람이 직접 넣은 것들이다: 커버의 커플 사진, 캐릭터 사진, 이름 이모지, 하트와 댓글. 이것들은 꾸밈이 아니라 내용이다. 시스템은 이것들이 놓일 자리를 만들 뿐, 대신 그려 넣지 않는다.",
+    "northStar": "만쥬 가게의 컬러 카드 보드",
+    "overview": "크림색 종이 위에 밤색 잉크로 쓴 두 사람만의 여행 보드다. 일정마다 색이 채워진 카드가 한 장씩 붙어 있다. 따뜻함은 만쥬 가게(크림 바탕, 노릇한 밤색, 볼 빨간 분홍)에서 왔다. 2026-12-15부터는 awesome-design-md의 **clay** 디자인(`design-md/clay/DESIGN.md`)을 참고해 컬러 카드 보드로 바꿨다. 사용자가 시안 6개 중에서 골랐고, \"밋밋해서 선물 느낌이 났으면, 귀엽고 세련되고 최신화된 느낌\"이 이유였다. 지난 디자인은 git 태그 `before-clay`에 있다.\n\n화면은 아이폰 한 손 보기(폭 480px 이하)를 기준으로 만든 한 줄 세로 흐름이다. 앱의 모든 글자는 손글씨(온글잎 대롱체)다(사용자 요청 2026-11-18). 손글씨는 같은 크기에서 보통 글꼴보다 작아 보이므로 읽는 글은 한 단계 크게 놓는다. 굵기가 하나뿐이라 굵게는 쓰지 않는다.\n\n화면의 주인공은 두 사람이 직접 넣은 것들이다: 커버의 커플 사진, 캐릭터 사진, 이름 이모지, 하트와 댓글. clay에서 3D 일러스트가 서는 자리에는 커플 사진이, 마스코트 자리에는 캐릭터 사진이 들어간다.",
     "keyCharacteristics": [
       "크림 바탕(브랜드 약속, 사용자 확인) 위 밤색 하나가 주요 행동과 선택 상태를 맡는다.",
       "분홍은 D-day, \"다음 일정\" 표시, 경고, 내 댓글, 하트에만.",
@@ -148,12 +391,36 @@
       "둥근 모양: 알약 버튼·칩, 22px 카드, 둥근 떠 있는 추가 버튼, 화면 아래 고정 탭바."
     ],
     "rules": [
-      { "name": "The One Chestnut Rule", "body": "채운 밤색은 \"지금 할 행동\"과 \"지금 고른 것\"에만 쓴다. 한 화면에 채운 밤색 버튼은 주요 행동 하나와 떠 있는 추가 버튼뿐이고, 나머지 버튼(댓글 보내기, 복사, 준비물 시작)은 크림 바탕에 밤색 테두리·글자로 조용하게.", "section": "colors" },
-      { "name": "The Blush Is a Signal Rule", "body": "분홍은 장식색이 아니다. D-day, 다음 일정 표시, 경고 띠, 내 댓글, 하트처럼 \"우리에게 지금 중요한 것\"에만 쓴다.", "section": "colors" },
-      { "name": "The Cream Ground Rule", "body": "바탕은 늘 크림(cream-paper)이다. 흰 바탕이나 어두운 바탕 화면을 만들지 않는다(바우처 크게 보기와 사진 자르기 화면만 예외).", "section": "colors" },
-      { "name": "The Names-and-Numbers Rule", "body": "손글씨는 시간, 장소 이름, D-day, 날짜, 제목에만. 버튼, 메모, 금액, 안내, 입력칸은 손글씨이다. 문장을 손글씨로 쓰지 않는다.", "section": "typography" },
-      { "name": "The One-Step-Up Rule", "body": "손글씨는 같은 크기의 손글씨보다 작아 보이므로, 손글씨 글자는 옆에 놓인 손글씨보다 한 단계 큰 크기로 놓는다(예: 메모 1.0625rem 옆 장소 이름 1.55rem).", "section": "typography" },
-      { "name": "The Only-the-Next-One-Glows Rule", "body": "목록에서 그림자와 2px 밤색 테두리를 받는 카드는 다음 일정 한 장뿐이다. 다른 카드는 1px 테두리, 그림자 없음.", "section": "elevation" }
+      {
+        "name": "The One Chestnut Rule",
+        "body": "채운 밤색은 \"지금 할 행동\"과 \"지금 고른 것\"에만 쓴다. 한 화면에 채운 밤색 버튼은 주요 행동 하나와 떠 있는 추가 버튼뿐이고, 나머지 버튼(댓글 보내기, 복사, 준비물 시작)은 크림 바탕에 밤색 테두리·글자로 조용하게.",
+        "section": "colors"
+      },
+      {
+        "name": "The Blush Is a Signal Rule",
+        "body": "분홍은 장식색이 아니다. D-day, 다음 일정 표시, 경고 띠, 내 댓글, 하트처럼 \"우리에게 지금 중요한 것\"에만 쓴다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cream Ground Rule",
+        "body": "바탕은 늘 크림(cream-paper)이다. 흰 바탕이나 어두운 바탕 화면을 만들지 않는다(바우처 크게 보기와 사진 자르기 화면만 예외).",
+        "section": "colors"
+      },
+      {
+        "name": "The Names-and-Numbers Rule",
+        "body": "손글씨는 시간, 장소 이름, D-day, 날짜, 제목에만. 버튼, 메모, 금액, 안내, 입력칸은 손글씨이다. 문장을 손글씨로 쓰지 않는다.",
+        "section": "typography"
+      },
+      {
+        "name": "The One-Step-Up Rule",
+        "body": "손글씨는 같은 크기의 손글씨보다 작아 보이므로, 손글씨 글자는 옆에 놓인 손글씨보다 한 단계 큰 크기로 놓는다(예: 메모 1.0625rem 옆 장소 이름 1.55rem).",
+        "section": "typography"
+      },
+      {
+        "name": "The Only-the-Next-One-Glows Rule",
+        "body": "목록에서 그림자와 2px 밤색 테두리를 받는 카드는 다음 일정 한 장뿐이다. 다른 카드는 1px 테두리, 그림자 없음.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do 이름과 숫자(시간, 장소, D-day, 날짜, 제목)만 손글씨로, 같은 자리의 손글씨보다 한 단계 크게.",
