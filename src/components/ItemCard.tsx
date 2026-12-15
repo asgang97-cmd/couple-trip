@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import type { CardTone } from '../lib/cardTone'
 import { categoryInfo } from '../lib/category'
 import { hoursMessage, type HoursWarning } from '../lib/hours'
 import { directionsUrl } from '../lib/maps'
@@ -7,6 +8,7 @@ import type { Comment, Heart, Item, Member, Trip, Voucher } from '../lib/types'
 import { theme } from '../theme'
 import { CommentThread } from './CommentThread'
 import { Icon } from './Icon'
+import { Mascot } from './Mascot'
 
 interface Props {
   item: Item
@@ -29,6 +31,12 @@ interface Props {
   featured?: string | null
   /** 한 줄로 접어 두고 장소를 누르면 펼침 (다음 일정 아래 나머지 일정) */
   compact?: boolean
+  /** clay 색 카드 색 (기본 크림) */
+  tone?: CardTone
+  /** 화면 순서: 등장 움직임 지연에 씀 */
+  order?: number
+  /** 카드 모서리 캐릭터 사진 자리 (없으면 안 그림) */
+  mascotSlot?: 'coverA' | 'coverB' | 'day' | null
 }
 
 /** 하트: 둘 다 → 하트 두 개, 한 명 → 그 사람 이모지 + 하트, 없음 → 빈 하트 */
@@ -69,6 +77,7 @@ function costLabel(amount: number, currency: string, rate: number | null): strin
 export function ItemCard({
   item, member, rate, hearts, comments, disabled, onEdit, onToggleHeart, onAddComment, onEditComment, onDeleteComment,
   vouchers, onOpenVoucher, onAddVoucher, hoursWarning, featured = null, compact = false,
+  tone = 'cream', order = 0, mascotSlot = null,
 }: Props) {
   const [showComments, setShowComments] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -84,8 +93,12 @@ export function ItemCard({
   }
 
   const cat = categoryInfo(item.category)
+  const cost = item.cost_amount !== null ? costLabel(item.cost_amount, item.cost_currency, rate) : null
+  // 접힌 카드는 조각 하나만 (clay): 영업시간 경고 > 댓글 > 비용
+  const closedFrag = hoursWarning ? null : comments.length > 0 ? `💬 댓글 ${comments.length}개` : cost
+  const shape = featured ? 'card featured' : compact && !open ? 'card compact' : 'card'
   return (
-    <article className={featured ? 'card featured' : compact && !open ? 'card compact' : 'card'}>
+    <article className={`${shape} tone-${tone}`} style={{ '--i': order } as CSSProperties}>
       <div className="card-head">
         <span className="when">
           {cat && <span className="cat" role="img" aria-label={cat.label}>{cat.icon}</span>}
@@ -99,11 +112,17 @@ export function ItemCard({
           <button type="button" className="row-toggle" aria-expanded={open} onClick={() => setExpanded((v) => !v)}>{item.place_name}</button>
         ) : item.place_name}
       </h3>
-      {!open && <p className="row-sub">{[item.booking_code, hearts.length > 0 && `하트 ${hearts.length}`, comments.length > 0 && `댓글 ${comments.length}`].filter(Boolean).join(' · ')}</p>}
-      {hoursWarning && <p className="hours-warning" role="note">{hoursMessage(hoursWarning)}</p>}
+      {hoursWarning && <div className="frag"><p className="hours-warning" role="note">{hoursMessage(hoursWarning)}</p></div>}
+      {!open && closedFrag && <div className="frag"><p className="row-sub">{closedFrag}</p></div>}
       {open && <>
-      {item.memo && <p className="memo">{item.memo}</p>}
-      {item.cost_amount !== null && <p className="cost">{costLabel(item.cost_amount, item.cost_currency, rate)}</p>}
+      {(item.memo || cost) && (
+        <div className="frag">
+          {item.memo && <p className="memo">{item.memo}</p>}
+          {cost && <p className="cost">{cost}</p>}
+        </div>
+      )}
+      {((item.lat !== null && item.lng !== null) || item.booking_code || isWebUrl(item.booking_url)) && (
+      <div className="frag frag-go">
       {item.lat !== null && item.lng !== null && (
         <a className="go-link" href={directionsUrl([item])!} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={16} />여기로 길찾기</a>
       )}
@@ -119,7 +138,9 @@ export function ItemCard({
           )}
         </div>
       )}
-      <div className="card-vouchers">
+      </div>
+      )}
+      <div className="frag card-vouchers">
         {vouchers.map((v) => (
           <button key={v.id} type="button" className="chip voucher-chip" aria-label={`${v.title} 열기`} onClick={() => onOpenVoucher(v)}>
             <Icon name="ticket" size={16} />
@@ -153,6 +174,7 @@ export function ItemCard({
         <button type="button" className="ghost" onClick={onEdit} disabled={disabled}>수정</button>
       </div>
       {showComments && (
+        <div className="frag frag-comments">
         <CommentThread
           comments={comments}
           member={member}
@@ -161,8 +183,10 @@ export function ItemCard({
           onEdit={onEditComment}
           onDelete={onDeleteComment}
         />
+        </div>
       )}
       </>}
+      {mascotSlot && <Mascot slot={mascotSlot} size={64} className="card-mascot" />}
     </article>
   )
 }

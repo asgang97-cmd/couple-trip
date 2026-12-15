@@ -317,7 +317,7 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
       )}
       {view === 'list' && <CategoryBar value={category} onChange={setCategory} />}
       <CostSummary dayItems={dayItems} allItems={tripItems} trip={trip} rate={rate} />
-      {view === 'list' && (byCategory ? <CategoryList category={category} items={tripItems} days={days} {...listProps} /> : <ItemList items={dayItems} lead {...listProps} />)}
+      {view === 'list' && (byCategory ? <CategoryList key={category} category={category} items={tripItems} days={days} {...listProps} /> : <ItemList key={day} items={dayItems} lead {...listProps} />)}
       {view === 'money' && (
         <ExpenseView
           shown={expenses.shown}

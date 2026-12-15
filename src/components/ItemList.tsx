@@ -9,6 +9,7 @@ import type { Comment, Heart, Item, Member, Trip, Voucher } from '../lib/types'
 import { Mascot } from './Mascot'
 import { splitNextUp, timeIn } from '../lib/nextUp'
 import { ItemCard } from './ItemCard'
+import { cardTone } from '../lib/cardTone'
 
 export interface ItemListProps {
   items: Item[]
@@ -63,12 +64,17 @@ export function ItemList({ items, hearts, comments, vouchers, onAddVoucher, onEd
       </div>
     )
   }
-  const card = (it: Item, featured: string | null = null, compact = false) => (
+  // n: 화면 순서(강조 포함), toneIdx: 강조를 뺀 순서 → 색. 캐릭터 사진은 세 번째 카드마다 (사진 칸을 돌려 씀)
+  const MASCOT_SLOTS = ['coverA', 'coverB', 'day'] as const
+  const card = (it: Item, n: number, toneIdx: number, featured: string | null = null, compact = false) => (
     <Fragment key={it.id}>
       <ItemCard
         item={it}
         featured={featured}
         compact={compact}
+        tone={cardTone(toneIdx, featured !== null)}
+        order={n}
+        mascotSlot={n % 3 === 2 ? MASCOT_SLOTS[Math.floor(n / 3) % 3] : null}
         hoursWarning={hoursWarningOf(it)}
         {...rest}
         hearts={hearts.filter((h) => h.item_id === it.id)}
@@ -82,17 +88,18 @@ export function ItemList({ items, hearts, comments, vouchers, onAddVoucher, onEd
       {warnings[it.id] && <TightNote w={warnings[it.id]} />}
     </Fragment>
   )
-  if (!lead) return <div className="item-list">{items.map((it) => card(it))}</div>
+  if (!lead) return <div className="item-list">{items.map((it, i) => card(it, i, i))}</div>
   // 다음 일정 먼저: 오늘이면 지금(여행지 시각) 이후 첫 일정, 다른 날이면 그날 첫 일정
   const next = splitNextUp(items, items[0].day, today, timeIn(rest.trip.timezone, now ?? clock))
+  const first = next.lead ? 1 : 0
   return (
     <div className="item-list">
-      {next.lead && card(next.lead, next.label)}
-      {next.rest.map((it) => card(it, null, true))}
+      {next.lead && card(next.lead, 0, 0, next.label)}
+      {next.rest.map((it, i) => card(it, first + i, i, null, true))}
       {next.passed.length > 0 && (
         <details className="passed">
           <summary>지난 일정 {next.passed.length}개</summary>
-          <div className="passed-list">{next.passed.map((it) => card(it, null, true))}</div>
+          <div className="passed-list">{next.passed.map((it, i) => card(it, first + next.rest.length + i, next.rest.length + i, null, true))}</div>
         </details>
       )}
     </div>

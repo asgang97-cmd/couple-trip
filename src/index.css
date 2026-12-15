@@ -225,73 +225,71 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; bo
 .view-toggle button:hover { background: var(--color-paper-2); }
 .view-toggle button[aria-pressed='true'] { background: var(--color-paper-2); border-color: transparent; color: var(--color-ink); }
 
-/* ── 일정 = 연잎 징검다리 ───────────────────────────── */
+/* ── 일정 = clay 컬러 카드 (awesome-design-md/clay 참고, 2026-12-15) ── */
 .item-list {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: 0 0 calc(var(--space-2xl) + var(--space-xs)) /* 떠 있는 일정 추가 버튼 자리 (탭바 자리는 .app이 비움) */ var(--space-lg);
+  padding: 0 0 calc(var(--space-2xl) + var(--space-xs)); /* 떠 있는 일정 추가 버튼 자리 (탭바 자리는 .app이 비움) */
 }
-/* 빠듯한 일정 경고(두 카드 사이) · 영업시간 경고(카드 안) */
+/* 빠듯한 일정 경고(두 카드 사이) · 영업시간 경고(카드 조각 안) */
 .tight-warning, .hours-warning { display: grid; gap: var(--space-3xs); margin: 0; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-input); background: var(--color-blush-wash); color: var(--color-ink-2); font-size: var(--text-sm); }
-/* 캐릭터가 뛰어갈 점선 길 */
-.item-list::before {
-  content: "";
-  position: absolute;
-  left: 7px; top: var(--space-md); bottom: var(--space-3xl);
-  border-left: 2px dashed var(--color-rule);
-}
+.tight-warning { border-radius: var(--radius-frag); padding: var(--space-sm) var(--space-md); }
+.frag .hours-warning { padding: 0; background: transparent; }
+/* 색 카드: 24px, 그림자 없음, 깊이는 색 대비로 */
 .card {
   position: relative;
-  background: var(--color-paper);
-  border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-card);
-  padding: var(--space-sm) var(--space-md) var(--space-2xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  background: var(--card-cream);
+  color: var(--card-on-light);
+  border: 0;
+  border-radius: var(--radius-feature);
+  padding: var(--space-lg);
 }
-/* 작은 연잎 표시 */
-.card::before {
-  content: "";
-  position: absolute;
-  left: calc(-1 * var(--space-lg) - 1px); top: var(--space-md);
-  width: 18px; height: 16px;
-  border-radius: 50%;
-  background: var(--color-pad);
-  border: 2px solid var(--color-paper);
-}
-.card h3 { margin: var(--space-3xs) 0 var(--space-2xs); font-size: var(--text-lg); overflow-wrap: anywhere; }
-/* 보통 카드: 왼쪽 시간 열(출발 안내판처럼 시간끼리 줄 맞춤) + 오른쪽 내용 */
-.card { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: var(--space-sm); }
-.card > * { grid-column: 2; }
-.card-head { display: contents; color: var(--color-muted); font-size: var(--text-sm); }
-.card .when { grid-column: 1; grid-row: 1 / span 12; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); padding-top: var(--space-3xs); }
-.card .time { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.15; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.tone-teal { background: var(--card-teal); color: var(--card-on-teal); }
+.tone-pink { background: var(--card-pink); }
+.tone-lavender { background: var(--card-lavender); }
+.tone-peach { background: var(--card-peach); }
+.tone-ochre { background: var(--card-ochre); }
+.tone-cream { background: var(--card-cream); }
+.card-head { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); }
+.card .when { display: flex; align-items: center; gap: var(--space-2xs); }
+.card .time { font-family: var(--font-display); font-size: var(--text-md); line-height: 1.2; color: inherit; opacity: 0.85; font-variant-numeric: tabular-nums; }
 .card .cat { font-size: var(--text-md); line-height: 1; }
-.card .who { position: absolute; top: var(--space-sm); right: var(--space-md); }
-.card h3 { padding-right: var(--space-lg); font-size: var(--text-xl); line-height: 1.25; } /* 손글씨 장소 이름이 메모보다 작아 보이지 않게 */
-/* 다음 일정: 한 장만 크게, 밤색 테두리로 불 켜짐 */
-.card.featured { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-xs); border: 2px solid var(--color-accent); padding: var(--space-md) var(--space-md) var(--space-2xs); box-shadow: 0 12px 24px -16px oklch(27% 0.035 50 / 0.5); }
-.card.featured > * { flex-basis: 100%; }
-.card.featured > .go-link, .card.featured > .booking { flex-basis: auto; }
-.card.featured .card-head { display: flex; }
-.card.featured .when { flex-direction: row; align-items: center; gap: var(--space-xs); padding: 0; }
-.card.featured .time { font-size: 2.5rem; line-height: 1; }
-.card.featured .cat { font-size: var(--text-xl); }
-.card.featured .lead-badge { align-self: flex-start; padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-pill); background: var(--color-blush-wash); color: var(--color-ink); font-size: var(--text-md); }
-.card.featured h3 { margin-top: var(--space-xs); font-size: var(--text-3xl); line-height: 1.15; }
-.card.featured .memo { font-size: var(--text-lg); }
-.card.featured .go-link { min-height: 44px; padding: 0 var(--space-md); margin: var(--space-2xs) 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-md); }
-.card.featured .go-link:hover { background: var(--color-accent-2); text-decoration: none; }
-.card.featured .booking .chip { min-height: 44px; font-size: var(--text-md); border-style: solid; }
-.card.featured > .card-actions { flex-basis: auto; order: 1; margin-left: calc(-1 * var(--space-sm)); margin-right: 0; }
-.card.featured > .card-vouchers { flex-basis: auto; order: 2; margin: 0; }
-.card.featured > .comments { order: 3; }
-.card.featured .card-vouchers .chip { min-height: 32px; font-size: var(--text-sm); }
-/* 다음 일정 아래 나머지: 한 줄 (시간 / 장소 / 요약), 장소를 누르면 펼침 */
-.card.compact { padding-block: var(--space-xs); grid-template-columns: 5.5rem minmax(0, 1fr); align-items: first baseline; } /* 시간은 장소 이름 줄에 맞춤 */
-.card.compact .when { flex-direction: row; align-items: center; gap: var(--space-2xs); padding: 0; }
-.card.compact .cat { font-size: var(--text-sm); }
-.card.compact .time { font-size: var(--text-lg); }
+.card .who { position: absolute; top: var(--space-md); right: var(--space-lg); }
+.card h3 { margin: 0; padding-right: var(--space-lg); font-size: var(--text-xl); line-height: 1.2; overflow-wrap: anywhere; }
+/* 다음 일정: 진청록이 강조 신호 (테두리 없음) */
+.card.featured h3 { font-size: var(--text-3xl); line-height: 1.15; }
+.card.featured .time { font-size: var(--text-lg); }
+.card.featured .lead-badge, .card .lead-badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 var(--space-sm); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-sm); }
+/* 카드 안 앱 화면 조각: 크림, 16px */
+.frag { display: flex; flex-direction: column; gap: var(--space-2xs); background: var(--color-paper); color: var(--color-ink); border-radius: var(--radius-frag); padding: var(--space-sm) 14px; }
+.frag-go { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.frag.card-vouchers { flex-direction: row; flex-wrap: wrap; margin: 0; }
+.frag-comments .comments { border-top: 0; padding: 0; }
+/* 색 카드 안 버튼 = clay button-on-color (크림 바탕, 진한 글자, 12px) */
+.card .go-link { min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-btn); background: var(--color-ink); color: var(--color-accent-ink); font-size: var(--text-md); text-decoration: none; }
+.card .go-link:hover { background: var(--color-ink-2); text-decoration: none; }
+.card .booking { margin: 0; }
+.card .chip { border-radius: var(--radius-btn); border-style: solid; background: var(--color-paper-2); }
+.card .card-actions { margin: 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-xs)); }
+.card .card-actions button.ghost { color: inherit; opacity: 0.9; }
+.card .card-actions button.ghost:hover { background: color-mix(in oklab, currentColor 12%, transparent); }
+.tone-teal .hearts { color: var(--card-pink); }
+.tone-pink .hearts { color: var(--card-on-light); } /* 분홍 위 분홍 하트는 안 보여서 */
+.card button[aria-pressed='false'] .hearts { color: inherit; }
+.card .row-sub { color: var(--color-ink-2); font-size: var(--text-md); }
+/* 카드 모서리 캐릭터 사진 (clay 마스코트 자리) */
+.card-mascot { position: absolute; right: var(--space-md); bottom: -14px; z-index: 1; border: 3px solid var(--color-paper); border-radius: 50%; }
+.card:has(.card-mascot) { margin-bottom: var(--space-xs); }
+/* 등장: 처음 열 때·날짜 바꿀 때만 (요소가 새로 생길 때만 도는 CSS 애니메이션) */
+.item-list .card { animation: card-in 650ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes card-in { from { transform: translateY(24px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.card:active { transform: scale(0.96); transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.card.compact { padding-block: var(--space-md); }
 .card h3 .row-toggle { all: unset; cursor: pointer; display: block; overflow-wrap: anywhere; }
 .card h3 .row-toggle::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* 줄 어디를 눌러도 펼침 */
 .card h3 .row-toggle:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: 2px; }

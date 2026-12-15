@@ -133,10 +133,10 @@ describe('ItemCard 종류 아이콘', () => {
 
 describe('ItemCard 한 줄로 접힌 모양 (compact)', () => {
   const item = makeItem({ time: '19:00', place_name: '스시 오마카세', memo: '10분 전 도착', booking_code: 'TBL-2291' })
-  test('처음엔 시간·장소·한 줄 요약만, 메모·수정은 안 보임', () => {
+  test('처음엔 시간·장소·조각 하나만, 메모·수정은 안 보임 (clay: 조각 하나)', () => {
     render(<ItemCard {...base} item={item} compact comments={[{ id: 'c', item_id: item.id, member: 'b', body: 'hi', created_at: '' }]} hearts={[{ item_id: item.id, member: 'a' }]} />)
     expect(screen.getByRole('heading', { name: '스시 오마카세' })).toBeInTheDocument()
-    expect(screen.getByText('TBL-2291 · 하트 1 · 댓글 1')).toBeInTheDocument()
+    expect(screen.getByText('💬 댓글 1개')).toBeInTheDocument()
     expect(screen.queryByText('10분 전 도착')).toBeNull()
     expect(screen.queryByRole('button', { name: '수정' })).toBeNull()
   })
@@ -154,5 +154,26 @@ describe('ItemCard 한 줄로 접힌 모양 (compact)', () => {
   test('영업시간 경고는 접혀 있어도 보임', () => {
     render(<ItemCard {...base} item={item} compact hoursWarning={{ kind: 'closedDay' } as never} />)
     expect(screen.getByRole('note')).toBeInTheDocument()
+  })
+})
+
+describe('ItemCard 접힌 카드 조각 하나 (clay)', () => {
+  const item = makeItem({ time: '19:00', place_name: '스시 오마카세', cost_amount: 3000, cost_currency: 'JPY' })
+  const comment = (n: number) => ({ id: `c${n}`, item_id: item.id, member: 'b' as const, body: `hi${n}`, created_at: '' })
+
+  test('접힌 카드는 조각 하나: 영업 경고가 댓글보다 먼저', () => {
+    render(<ItemCard {...base} item={item} compact comments={[comment(1)]} hoursWarning={{ kind: 'closedDay', weekday: 2 } as never} />)
+    expect(screen.getByRole('note')).toBeInTheDocument()
+    expect(screen.queryByText('💬 댓글 1개')).toBeNull()
+  })
+
+  test('접힌 카드: 경고 없으면 댓글 수', () => {
+    render(<ItemCard {...base} item={item} compact comments={[comment(1), comment(2)]} />)
+    expect(screen.getByText('💬 댓글 2개')).toBeInTheDocument()
+  })
+
+  test('접힌 카드: 경고·댓글 없으면 비용', () => {
+    render(<ItemCard {...base} item={item} compact />)
+    expect(screen.getByText(/¥3,000/)).toBeInTheDocument()
   })
 })
