@@ -22,9 +22,9 @@ export function CountUp({ text, durationMs = 1000 }: { text: string; durationMs?
     return () => cancelAnimationFrame(raf)
   }, [durationMs, first])
   const m = NUM.exec(text)
-  const shown = value === null || text !== first || !m
-    ? text
-    : text.replace(NUM, m[0].includes(',') ? value.toLocaleString('en-US') : String(value))
+  // 움직이지 않을 때(끝났거나 꺼짐)는 글자 그대로 한 번만
+  if (value === null || text !== first || !m) return <span className="count-up">{text}</span>
+  const shown = text.replace(NUM, m[0].includes(',') ? value.toLocaleString('en-US') : String(value))
   return (
     <span className="count-up">
       <span className="visually-hidden">{text}</span>

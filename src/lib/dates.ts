@@ -85,3 +85,11 @@ export function sortOrderForSave<T extends { day: string; sort_order: number }>(
 export function countHiddenItems(items: Item[], start: string, end: string): number {
   return items.length - itemsInTrip(items, tripDays(start, end)).length
 }
+
+/** 커버 아래 작은 줄: "12월 27일부터 3박 4일" (하루면 "12월 27일 하루") */
+export function tripRangeLabel(start: string, end: string): string {
+  const d = parseLocalDate(start)
+  const date = `${d.getMonth() + 1}월 ${d.getDate()}일`
+  const n = tripDays(start, end).length
+  return n <= 1 ? `${date} 하루` : `${date}부터 ${n - 1}박 ${n}일`
+}

@@ -1,4 +1,5 @@
-import { tripPhaseLabel } from '../lib/dates'
+import { tripPhaseLabel, tripRangeLabel } from '../lib/dates'
+import { CountUp } from './CountUp'
 import type { Trip } from '../lib/types'
 import { theme } from '../theme'
 import { Mascot } from './Mascot'
@@ -22,15 +23,17 @@ export function HomeHeader({ trip, coverUrl, fallbackPhoto = theme.coverPhoto, n
   const photo = coverUrl ?? fallbackPhoto
   const layers = [
     'linear-gradient(transparent 25%, var(--color-scrim))',
-    // 왼쪽 글자(D-day·여행 이름) 뒤를 어둡게: 밝은 사진에서도 읽히게
-    'linear-gradient(90deg, oklch(22% 0.03 50 / 0.6), transparent 70%)',
     // 오른쪽 위 버튼 뒤도 살짝
     'linear-gradient(200deg, oklch(22% 0.03 50 / 0.45), transparent 35%)',
     ...(photo ? [`url("${photo}")`] : []),
     'linear-gradient(160deg, var(--color-pond), var(--color-accent))',
   ]
   return (
-    <header
+    <header className="cover-hero">
+      {/* clay 히어로: 큰 손글씨 제목 → 작은 줄 → 사진 카드 */}
+      <h1>{trip.title}</h1>
+      <p className="cover-range">{tripRangeLabel(trip.start_date, trip.end_date)}</p>
+    <div
       className="cover"
       data-testid="cover"
       // 사진이 없거나 못 불러오면 아래 그라데이션이 보임
@@ -54,15 +57,13 @@ export function HomeHeader({ trip, coverUrl, fallbackPhoto = theme.coverPhoto, n
           />
         </label>
       </div>
-      <div className="cover-text">
-        <p className="dday">{tripPhaseLabel(trip.start_date, trip.end_date, now)}</p>
-        <h1>{trip.title}</h1>
-      </div>
+      <p className="dday"><CountUp text={tripPhaseLabel(trip.start_date, trip.end_date, now)} /></p>
       {/* 우리 둘 (캐릭터 커플) */}
       <div className="cover-characters" aria-hidden="true">
         <Mascot slot="coverA" size={56} />
         <Mascot slot="coverB" size={50} />
       </div>
+    </div>
     </header>
   )
 }

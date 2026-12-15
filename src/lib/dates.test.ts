@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { countHiddenItems, daysUntil, groupItemsByDay, itemsInTrip, nextSortOrder, sortOrderForSave, parseLocalDate, toDateString, tripDays, tripPhaseLabel } from './dates'
+import { countHiddenItems, daysUntil, groupItemsByDay, itemsInTrip, nextSortOrder, sortOrderForSave, parseLocalDate, toDateString, tripDays, tripPhaseLabel, tripRangeLabel } from './dates'
 import { makeItem } from '../test-fixtures'
 import type { Item } from './types'
 
@@ -114,5 +114,14 @@ describe('sortOrderForSave', () => {
   })
   test('빈 날로 옮기면 1', () => {
     expect(sortOrderForSave({ day: '2027-01-13', sort_order: 5 }, '2027-01-11', byDay)).toBe(1)
+  })
+})
+
+describe('tripRangeLabel', () => {
+  test('12월 27일부터 3박 4일', () => {
+    expect(tripRangeLabel('2026-12-27', '2026-12-30')).toBe('12월 27일부터 3박 4일')
+  })
+  test('하루짜리 여행', () => {
+    expect(tripRangeLabel('2026-12-27', '2026-12-27')).toBe('12월 27일 하루')
   })
 })

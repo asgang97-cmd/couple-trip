@@ -138,20 +138,19 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; bo
 }
 
 /* ── 첫 화면: 커플 사진 + D-day ─────────────────────── */
+/* clay 히어로: 큰 손글씨 제목 + 작은 줄 + 24px 사진 카드 (2026-12-15) */
+.cover-hero { padding-top: var(--space-md); }
+.cover-hero h1 { font-size: 2.25rem; line-height: 1.05; }
+.cover-range { margin: var(--space-2xs) 0 var(--space-sm); color: var(--color-ink-2); }
 .cover {
   position: relative;
-  margin: 0 calc(-1 * var(--gutter));
-  min-height: 140px; /* 반 화면이던 커버를 띠로: 열자마자 일정이 보이게 (사진은 가운데가 보임) */
+  height: 190px;
   background-size: cover;
-  background-position: center 30%; /* 띠로 줄여도 얼굴(보통 사진 위쪽)이 보이게 */
+  background-position: center 30%; /* 얼굴(보통 사진 위쪽)이 보이게 */
   color: var(--color-accent-ink);
-  display: flex;
-  align-items: flex-end;
-  padding: var(--space-xl) var(--gutter) var(--space-sm);
-  border-radius: 0 0 28px 28px;
+  border-radius: var(--radius-feature);
 }
-.cover .dday { color: var(--color-blush-soft); font-family: var(--font-display); font-size: 2.2rem; /* 왼쪽에 머물게 (가운데 얼굴을 덮지 않게) */ line-height: 1; font-variant-numeric: tabular-nums; }
-.cover h1 { margin-top: var(--space-2xs); font-size: var(--text-xl); line-height: 1.25; } /* 손글씨는 같은 크기에서 기기 글꼴보다 작아 보여서 한 단계 크게 */
+.cover .dday { position: absolute; left: var(--space-sm); top: var(--space-sm); display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-sm); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-blush); font-family: var(--font-display); font-size: var(--text-xl); line-height: 1; font-variant-numeric: tabular-nums; }
 .cover-characters { position: absolute; right: var(--space-md); bottom: -2px; display: flex; align-items: flex-end; }
 .cover-characters .mascot + .mascot { margin-left: calc(-1 * var(--space-xs)); }
 .cover-actions { position: absolute; top: var(--space-sm); right: var(--space-sm); display: flex; gap: var(--space-xs); }
@@ -208,16 +207,14 @@ a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; bo
 }
 
 /* ── 예상 비용 ──────────────────────────────────────── */
-.cost-summary {
-  display: flex; flex-wrap: wrap; align-items: baseline;
-  gap: var(--space-3xs) var(--space-lg);
-  padding: 0 var(--space-2xs);
-  margin-bottom: var(--space-xs);
-}
-.cost-summary > div { display: flex; align-items: baseline; gap: var(--space-xs); }
+/* clay 크림 카드: 이 날 금액 크게, 여행 전체는 조각 안 */
+.cost-summary { display: flex; flex-direction: column; gap: var(--space-xs); margin: var(--space-sm) 0; padding: var(--space-lg); border-radius: var(--radius-feature); background: var(--card-cream); }
+.cost-day { display: flex; align-items: baseline; gap: var(--space-xs); }
 .cost-summary small { font-size: var(--text-md); color: var(--color-muted); }
-.cost-summary strong { font-weight: 400; font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
-.cost-summary .note { flex-basis: 100%; font-size: var(--text-xs); }
+.cost-day strong { font-weight: 400; font-size: var(--text-3xl); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cost-summary .frag > div { display: flex; align-items: baseline; gap: var(--space-xs); }
+.cost-summary .frag strong { font-weight: 400; font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.cost-summary .note { font-size: var(--text-xs); }
 
 /* ── 목록 / 지도 바꾸기 ─────────────────────────────── */
 .view-toggle { display: flex; gap: var(--space-2xs); margin-bottom: var(--space-md); padding: var(--space-2xs) 0; background: transparent; border-radius: var(--radius-pill); }
@@ -626,3 +623,9 @@ button[aria-pressed='false'] .hearts { color: var(--color-ink-2); }
 .burst { position: absolute; left: -5px; top: -8px; color: var(--color-blush); font-size: var(--text-xs); line-height: 1; animation: burst 700ms var(--ease-out) forwards; }
 .tone-pink .burst { color: var(--card-on-light); }
 @keyframes burst { from { transform: translate(0, 0) scale(0.4); opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(1); opacity: 0; } }
+
+/* ── 하루 끝 띠 (clay 마무리 띠) ─────────────────────── */
+.item-list:has(+ .day-end), .item-list:has(+ .cost-summary) { padding-bottom: 0; }
+.day-end { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); margin: var(--space-md) 0 calc(var(--space-2xl) + var(--space-xs)); padding: 28px 20px; border-radius: var(--radius-feature); background: var(--color-surface-soft); text-align: center; }
+.day-end h2 { font-size: var(--text-2xl); }
+.day-end p { color: var(--color-ink-2); }
