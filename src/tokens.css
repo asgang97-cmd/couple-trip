@@ -31,6 +31,11 @@
   --font-display: "Ongeulip Daerong", "Apple SD Gothic Neo", "Malgun Gothic", ui-rounded, sans-serif;
   --font-body: "Ongeulip Daerong", "Apple SD Gothic Neo", "Malgun Gothic", ui-rounded, sans-serif;
   --font-outlier: var(--font-display);
-  --radius-card: 22px; --radius-input: 14px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  /* clay 참고 컬러 카드 (awesome-design-md/clay, 2026-12-15): 값은 clay DESIGN.md 그대로 */
+  --card-teal: #1a3a3a; --card-pink: #ff4d8b; --card-lavender: #b8a4ed; --card-peach: #ffb084; --card-ochre: #e8b94a; --card-cream: var(--color-paper-2);
+  --card-on-teal: #fffaf0; --card-on-light: #2f231c;
+  --color-surface-soft: color-mix(in oklab, var(--color-paper) 50%, var(--color-paper-2));
+  --radius-feature: 24px; --radius-frag: 16px; --radius-btn: 12px;
+  --radius-card: 22px; --radius-input: 12px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: 0;
 }

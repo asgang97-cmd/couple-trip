@@ -70,3 +70,11 @@ describe('HomeHeader 비짓재팬 버튼', () => {
     expect(onOpenVisitJapan).toHaveBeenCalled()
   })
 })
+
+describe('HomeHeader clay 히어로', () => {
+  test('제목은 사진 밖 큰 제목', () => {
+    render(<HomeHeader {...base} />)
+    const h1 = screen.getByRole('heading', { level: 1 })
+    expect(screen.getByTestId('cover')).not.toContainElement(h1)
+  })
+})

@@ -52,6 +52,7 @@ npx tsc -b                           # 타입 검사만
 - 아이폰 사파리가 기준 기기다. 입력 글자 16px 이상(작으면 사파리가 확대함), 터치 목표 44px 이상, 시간·날짜 입력칸은 `appearance:none`(폭 버그 대응).
 - 경고·중복은 막지 않고 알리기만 한다(결정은 사람이 함).
 - 메인 화면 방향: `.impeccable/surfaces/src-components-trippage-tsx.md`.
+- 2026-12-15 clay 참고 리디자인: 일정 카드 색은 `cardTone()`(`src/lib/cardTone.ts`)과 `--card-*` 토큰으로만 정한다. 버튼은 12px, 탭은 크림색이고 그림자는 쓰지 않는다. 움직임은 `motionOk()`(`src/lib/motion.ts`)로 끌 수 있어야 한다. 자세한 규칙은 DESIGN.md에 있다. 이전 디자인은 태그 `before-clay`에 있고, 되돌리는 방법은 README.md에 있다.
 
 ## 작업 방식
 

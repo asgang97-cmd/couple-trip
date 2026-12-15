@@ -1,6 +1,7 @@
 import { formatMoney, sumKrw } from '../lib/money'
 import type { RateResult } from '../lib/rates'
 import type { Item, Trip } from '../lib/types'
+import { CountUp } from './CountUp'
 
 interface Props {
   dayItems: Item[]
@@ -23,18 +24,20 @@ export function CostSummary({ dayItems, allItems, trip, rate }: Props) {
 
   return (
     <section className="cost-summary" aria-label="예상 비용">
-      <div>
+      <div className="cost-day">
         <small>이 날</small>
-        <strong>{formatMoney(day.totalKrw, 'KRW')}</strong>
+        <strong><CountUp text={formatMoney(day.totalKrw, 'KRW')} /></strong>
       </div>
-      <div>
-        <small>여행 전체</small>
-        <strong>{formatMoney(all.totalKrw, 'KRW')}</strong>
+      <div className="frag">
+        <div>
+          <small>여행 전체</small>
+          <strong>{formatMoney(all.totalKrw, 'KRW')}</strong>
+        </div>
+        {all.unconvertedCount > 0 && (
+          <p className="note">환율을 못 불러와서 {all.unconvertedCount}개는 현지통화로만 보여요</p>
+        )}
+        {note && <p className="note">{note}</p>}
       </div>
-      {all.unconvertedCount > 0 && (
-        <p className="note">환율을 못 불러와서 {all.unconvertedCount}개는 현지통화로만 보여요</p>
-      )}
-      {note && <p className="note">{note}</p>}
     </section>
   )
 }

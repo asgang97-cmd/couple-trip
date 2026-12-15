@@ -24,6 +24,7 @@ import { HomeHeader } from './HomeHeader'
 import { Icon } from './Icon'
 import { ItemForm } from './ItemForm'
 import { ItemList, type ItemListProps } from './ItemList'
+import { DayEnd } from './DayEnd'
 import { CategoryBar } from './CategoryBar'
 import { CategoryList } from './CategoryList'
 import type { Category } from '../lib/category'
@@ -316,8 +317,20 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
         </Suspense>
       )}
       {view === 'list' && <CategoryBar value={category} onChange={setCategory} />}
-      <CostSummary dayItems={dayItems} allItems={tripItems} trip={trip} rate={rate} />
-      {view === 'list' && (byCategory ? <CategoryList category={category} items={tripItems} days={days} {...listProps} /> : <ItemList items={dayItems} lead {...listProps} />)}
+      {/* 날짜별 목록에선 비용 카드를 목록 뒤로 (시안처럼, 다음 일정이 먼저 보이게) */}
+      {!(view === 'list' && !byCategory) && <CostSummary dayItems={dayItems} allItems={tripItems} trip={trip} rate={rate} />}
+      {view === 'list' && (byCategory ? <CategoryList key={category} category={category} items={tripItems} days={days} {...listProps} /> : <ItemList key={day} items={dayItems} lead {...listProps} />)}
+      {view === 'list' && !byCategory && <CostSummary dayItems={dayItems} allItems={tripItems} trip={trip} rate={rate} />}
+      {view === 'list' && !byCategory && dayItems.length > 0 && (
+        <DayEnd
+          index={days.indexOf(day)}
+          total={days.length}
+          onNext={() => {
+            setSelected(days[days.indexOf(day) + 1])
+            window.scrollTo({ top: 0 })
+          }}
+        />
+      )}
       {view === 'money' && (
         <ExpenseView
           shown={expenses.shown}

@@ -138,3 +138,38 @@ describe('ItemList 다음 일정 먼저 (lead)', () => {
     expect(container.querySelector('.featured')).toBeNull()
   })
 })
+
+describe('ItemList clay 색 카드', () => {
+  const tokyo = { ...TRIP, timezone: 'Asia/Tokyo' }
+  const D = '2027-01-10'
+  const items = [
+    makeItem({ day: D, time: '09:00', place_name: '아침' }),
+    makeItem({ day: D, time: '13:00', place_name: '점심' }),
+    makeItem({ day: D, time: '19:00', place_name: '저녁' }),
+  ]
+  const noLeg = vi.fn<LoadLeg>(async () => null)
+  const card = (name: string) => screen.getByRole('heading', { name }).closest('article')!
+  // 다른 날 기준: 아침(첫 일정, 강조) → 점심 → 저녁
+  const other = new Date('2027-01-08T03:30:00Z')
+
+  test('다음 일정은 진청록, 나머지는 분홍부터', () => {
+    render(<ItemList {...base} trip={tokyo} items={items} lead now={other} loadLeg={noLeg} loadHours={async () => null} />)
+    expect(card('아침')).toHaveClass('tone-teal')
+    expect(card('점심')).toHaveClass('tone-pink')
+    expect(card('저녁')).toHaveClass('tone-lavender')
+  })
+
+  test('모아 보기는 진청록 없이 분홍부터', () => {
+    render(<ItemList {...base} trip={tokyo} items={items.slice(0, 2)} now={other} loadLeg={noLeg} loadHours={async () => null} />)
+    expect(card('아침')).toHaveClass('tone-pink')
+    expect(card('점심')).toHaveClass('tone-lavender')
+  })
+
+  test('rerender keeps the same card nodes', () => {
+    const props = { ...base, trip: tokyo, items, lead: true, now: other, loadLeg: noLeg, loadHours: async () => null }
+    const { container, rerender } = render(<ItemList {...props} />)
+    const before = container.querySelector('article')
+    rerender(<ItemList {...props} hearts={[{ item_id: items[0].id, member: 'b' }]} />)
+    expect(container.querySelector('article')).toBe(before)
+  })
+})
