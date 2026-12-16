@@ -17,12 +17,11 @@ interface Props {
   onEdit: (r: Restaurant) => void
   /** 실패하면 throw (알림은 부르는 쪽에서) */
   onLike: (id: string, on: boolean) => Promise<void>
-  onSchedule: (r: Restaurant) => void
 }
 
 const liked = (r: Restaurant, m: Member) => (m === 'a' ? r.liked_a : r.liked_b)
 
-export function RestaurantList({ restaurants, items, days, member, disabled, loadError = false, onEdit, onLike, onSchedule }: Props) {
+export function RestaurantList({ restaurants, items, days, member, disabled, loadError = false, onEdit, onLike }: Props) {
   // 서버 응답 전에도 하트가 바로 바뀌어 보이게
   const [pending, setPending] = useState<Record<string, boolean>>({})
   const shown = restaurants
@@ -87,8 +86,6 @@ export function RestaurantList({ restaurants, items, days, member, disabled, loa
                   <a className="ghost-link" href={placeUrl(r)} target="_blank" rel="noopener noreferrer">
                     <Icon name="map" size={18} />지도
                   </a>
-                  <span className="spacer" />
-                  <button type="button" className="rest-schedule" disabled={disabled} onClick={() => onSchedule(r)}>일정에 넣기</button>
                 </div>
               </li>
             )

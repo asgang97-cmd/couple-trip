@@ -21,8 +21,6 @@ interface Props {
   allItems?: Item[]
   /** 새 일정에 미리 골라 둘 종류 (종류별 모아 보기에서 추가할 때) */
   defaultCategory?: Category | null
-  /** 새 일정에 미리 채울 값 (맛집 저장소에서 '일정에 넣기') */
-  prefill?: Partial<Pick<ItemInput, 'place_name' | 'memo' | 'lat' | 'lng' | 'google_place_id' | 'category'>>
   onSave: (input: ItemInput) => Promise<void>
   onDelete?: () => Promise<void>
   onClose: () => void
@@ -44,18 +42,17 @@ function parseCost(raw: string): number | null {
   return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN
 }
 
-export function ItemForm({ trip, days, day, member, nextSortOrder, initial, allItems, defaultCategory = null, prefill, onSave, onDelete, onClose, renderPlaceSearch }: Props) {
-  const from = initial ?? prefill
+export function ItemForm({ trip, days, day, member, nextSortOrder, initial, allItems, defaultCategory = null, onSave, onDelete, onClose, renderPlaceSearch }: Props) {
   const [location, setLocation] = useState(
-    from?.lat != null && from?.lng != null
-      ? { lat: from.lat, lng: from.lng, placeId: from.google_place_id ?? null }
+    initial?.lat != null && initial?.lng != null
+      ? { lat: initial.lat, lng: initial.lng, placeId: initial.google_place_id }
       : null,
   )
   const [itemDay, setItemDay] = useState(initial?.day ?? day)
   const [time, setTime] = useState(initial?.time ?? '')
-  const [placeName, setPlaceName] = useState(from?.place_name ?? '')
-  const [category, setCategory] = useState<Category | null>(initial ? (initial.category ?? null) : (prefill?.category ?? defaultCategory))
-  const [memo, setMemo] = useState(from?.memo ?? '')
+  const [placeName, setPlaceName] = useState(initial?.place_name ?? '')
+  const [category, setCategory] = useState<Category | null>(initial ? (initial.category ?? null) : defaultCategory)
+  const [memo, setMemo] = useState(initial?.memo ?? '')
   const [bookingCode, setBookingCode] = useState(initial?.booking_code ?? '')
   const [bookingUrl, setBookingUrl] = useState(initial?.booking_url ?? '')
   const [cost, setCost] = useState(initial?.cost_amount != null ? String(initial.cost_amount) : '')

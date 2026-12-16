@@ -278,14 +278,4 @@ describe('ItemForm 바깥 탭', () => {
     await userEvent.click(screen.getByRole('button', { name: '닫기' }))
     expect(onClose).toHaveBeenCalledTimes(1)
   })
-
-  test('맛집에서 일정에 넣기: 이름·메모·위치·종류(식사)가 채워진 새 일정', async () => {
-    const { onSave, save } = setup({ prefill: { place_name: '이치란 라멘', memo: '줄 길대', lat: 35.7, lng: 139.8, google_place_id: 'g1', category: 'food' } })
-    expect(screen.getByRole('heading', { name: '일정 추가' })).toBeInTheDocument()
-    expect(screen.getByLabelText('장소')).toHaveValue('이치란 라멘')
-    expect(screen.getByText('지도에 표시돼요')).toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText('시간'), '12:30')
-    await userEvent.click(save())
-    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ day: DAY, time: '12:30', place_name: '이치란 라멘', memo: '줄 길대', lat: 35.7, lng: 139.8, google_place_id: 'g1', category: 'food', created_by: 'b' }))
-  })
 })

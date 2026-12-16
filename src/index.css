@@ -646,4 +646,3 @@ button[aria-pressed='false'] .hearts { color: var(--color-ink-2); }
 .rest-actions { gap: var(--space-2xs); }
 .rest-actions .ghost-link { display: inline-flex; align-items: center; gap: var(--space-3xs); min-height: 44px; padding: 0 var(--space-sm); border-radius: var(--radius-btn); color: var(--color-ink-2); text-decoration: none; font-size: var(--text-md); }
 .rest-actions .ghost-link:hover { background: color-mix(in oklab, currentColor 12%, transparent); color: var(--color-ink); }
-.rest-actions .rest-schedule { min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-btn); }

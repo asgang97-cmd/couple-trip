@@ -42,7 +42,7 @@ import { VisitJapanSheet } from './VisitJapanSheet'
 const DayMap = lazy(() => import('./DayMap').then((m) => ({ default: m.DayMap })))
 const PlaceSearch = lazy(() => import('./PlaceSearch').then((m) => ({ default: m.PlaceSearch })))
 
-type FormState = { mode: 'new'; category?: Category; prefill?: NonNullable<Parameters<typeof ItemForm>[0]['prefill']> } | { mode: 'edit'; item: Item } | null
+type FormState = { mode: 'new'; category?: Category } | { mode: 'edit'; item: Item } | null
 
 export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls: DecorUrls) => void }) {
   const data = useTripData()
@@ -260,11 +260,6 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
     }
   }
 
-  /** 맛집 → 일정 추가 창 (이름·메모·위치·식사가 채워진 채로, 날짜는 보던 날) */
-  function scheduleRest(r: Restaurant) {
-    setForm({ mode: 'new', prefill: { place_name: r.name, memo: r.memo, lat: r.lat, lng: r.lng, google_place_id: r.google_place_id, category: 'food' } })
-  }
-
   /** 바우처 저장(새로 올리기 또는 수정). 실패하면 알리고 다시 던져서 창이 남게 */
   async function saveVoucher(f: VoucherFields) {
     const sheet = voucherSheet
@@ -379,7 +374,6 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
           loadError={data.restaurantError}
           onEdit={(r) => setRestForm({ initial: r })}
           onLike={likeRest}
-          onSchedule={scheduleRest}
         />
       )}
       {view === 'list' && !restView && (byCategory ? <CategoryList key={category} category={category as Category} items={tripItems} days={days} {...listProps} /> : <ItemList key={day} items={dayItems} lead {...listProps} />)}
@@ -489,7 +483,6 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
           nextSortOrder={nextSortOrder(dayItems)}
           initial={form.mode === 'edit' ? form.item : undefined}
           defaultCategory={form.mode === 'new' ? (form.category ?? null) : null}
-          prefill={form.mode === 'new' ? form.prefill : undefined}
           allItems={data.items}
           onSave={save}
           onDelete={form.mode === 'edit' ? () => remove(form.item) : undefined}
