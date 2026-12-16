@@ -387,6 +387,8 @@ button[aria-pressed='false'] .hearts { color: var(--color-ink-2); }
   border: 2px solid var(--color-paper);
   font-family: var(--font-display); font-size: var(--text-sm);
 }
+/* 맛집 핀: 일정 번호 핀과 다른 색 (크림 바탕 + 분홍 테두리) */
+.map-pin.rest-pin { width: 28px; height: 28px; background: var(--color-paper); border-color: var(--color-blush); font-size: var(--text-xs, 12px); }
 .map-links { margin-top: var(--space-sm); }
 .leg-list { list-style: none; margin: var(--space-sm) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2xs); color: var(--color-ink-2); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .btn-link {

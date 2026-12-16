@@ -363,7 +363,7 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
       </div>
       {view === 'map' && (
         <Suspense fallback={<p className="empty">지도 불러오는 중…</p>}>
-          <DayMap items={dayItems} timeZone={trip.timezone} />
+          <DayMap items={dayItems} timeZone={trip.timezone} restaurants={data.restaurants} />
         </Suspense>
       )}
       {view === 'list' && <CategoryBar value={category} onChange={setCategory} />}
