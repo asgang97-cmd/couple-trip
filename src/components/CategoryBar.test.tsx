@@ -9,7 +9,7 @@ describe('CategoryBar', () => {
   test('전체 + 6개, 고른 것만 눌림', () => {
     render(<CategoryBar value="food" onChange={() => {}} />)
     const buttons = within(bar()).getAllByRole('button')
-    expect(buttons.map((b) => b.textContent)).toEqual(['전체', '🏨 숙소', '🚃 교통', '🍜 식사', '⛩️ 관광', '🛍️ 쇼핑', '📌 기타'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['전체', '🏨 숙소', '🚃 교통', '🍜 식사', '⛩️ 관광', '🛍️ 쇼핑', '📌 기타', '⭐ 맛집'])
     expect(buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent)).toEqual(['🍜 식사'])
   })
 
@@ -24,5 +24,14 @@ describe('CategoryBar', () => {
     await userEvent.click(within(bar()).getByRole('button', { name: '🏨 숙소' }))
     await userEvent.click(within(bar()).getByRole('button', { name: '전체' }))
     expect(onChange.mock.calls).toEqual([['stay'], [null]])
+  })
+
+  test('맛집 버튼: 누르면 onChange("restaurants"), 고르면 눌림', async () => {
+    const onChange = vi.fn()
+    render(<CategoryBar value="restaurants" onChange={onChange} />)
+    const b = within(bar()).getByRole('button', { name: '⭐ 맛집' })
+    expect(b).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(within(bar()).getByRole('button', { name: '🍜 식사' }))
+    expect(onChange).toHaveBeenLastCalledWith('food')
   })
 })

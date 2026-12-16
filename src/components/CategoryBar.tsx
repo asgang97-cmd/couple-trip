@@ -1,9 +1,12 @@
-// 목록 위 종류 버튼 줄: 전체(날짜별) 또는 한 종류(여행 전체에서 모아 보기)
+// 목록 위 종류 버튼 줄: 전체(날짜별) 또는 한 종류(여행 전체에서 모아 보기), 끝에 맛집 저장소
 import { CATEGORIES, type Category } from '../lib/category'
 
+/** 목록에서 고른 것: null = 전체(날짜별), 'restaurants' = 맛집 저장소 */
+export type ListPick = Category | 'restaurants' | null
+
 interface Props {
-  value: Category | null
-  onChange: (c: Category | null) => void
+  value: ListPick
+  onChange: (c: ListPick) => void
 }
 
 export function CategoryBar({ value, onChange }: Props) {
@@ -15,6 +18,7 @@ export function CategoryBar({ value, onChange }: Props) {
           {c.icon} {c.label}
         </button>
       ))}
+      <button type="button" className="cat-rest" aria-pressed={value === 'restaurants'} onClick={() => onChange('restaurants')}>⭐ 맛집</button>
     </div>
   )
 }

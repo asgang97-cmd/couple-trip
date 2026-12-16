@@ -633,3 +633,15 @@ button[aria-pressed='false'] .hearts { color: var(--color-ink-2); }
 .day-end { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); margin: var(--space-md) 0 calc(var(--space-2xl) + var(--space-xs)); padding: 28px 20px; border-radius: var(--radius-feature); background: var(--color-surface-soft); text-align: center; }
 .day-end h2 { font-size: var(--text-2xl); }
 .day-end p { color: var(--color-ink-2); }
+/* 맛집 저장소 (목록 탭 → ⭐ 맛집) */
+.rest-list { display: grid; gap: var(--space-sm); margin: 0; padding: 0 0 calc(var(--space-2xl) + var(--space-xs)); list-style: none; }
+.rest-card h3 { padding-right: 0; }
+.rest-open { all: unset; cursor: pointer; display: block; min-height: 44px; overflow-wrap: anywhere; }
+.rest-open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-btn); }
+.rest-open:disabled { cursor: default; }
+.rest-card .rest-memo { margin: 0; white-space: pre-wrap; }
+.rest-when { margin: 0; display: inline-flex; align-self: flex-start; align-items: center; min-height: 26px; padding: 0 var(--space-sm); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink-2); font-size: var(--text-sm); }
+.rest-actions { gap: var(--space-2xs); }
+.rest-actions .ghost-link { display: inline-flex; align-items: center; gap: var(--space-3xs); min-height: 44px; padding: 0 var(--space-sm); border-radius: var(--radius-btn); color: var(--color-ink-2); text-decoration: none; font-size: var(--text-md); }
+.rest-actions .ghost-link:hover { background: color-mix(in oklab, currentColor 12%, transparent); color: var(--color-ink); }
+.rest-actions .rest-schedule { min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-btn); }

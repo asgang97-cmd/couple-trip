@@ -11,9 +11,9 @@ import { useTripData } from '../hooks/useTripData'
 import { groupItemsByDay, itemsInTrip, nextSortOrder, sortOrderForSave, toDateString, tripDays } from '../lib/dates'
 import { itemsWithLocation } from '../lib/maps'
 import {
-  addComment, coverUrl as getCoverUrl, addExpense, removeDecor, signedUrl, uploadDecor, addPacking, addPackingMany, deleteExpense, deleteComment, deleteItem, deletePacking, deleteVoucher, downloadVoucherFile, updateVoucher, uploadVoucher, ITEM_GONE, CATEGORY_NEEDS_SQL, saveItem, setPackingChecked, setPackingOwner, toggleHeart, updateComment, updateTrip, uploadCover,
+  addComment, coverUrl as getCoverUrl, addExpense, removeDecor, signedUrl, uploadDecor, addPacking, addPackingMany, deleteExpense, deleteComment, deleteItem, deletePacking, deleteVoucher, downloadVoucherFile, updateVoucher, uploadVoucher, ITEM_GONE, CATEGORY_NEEDS_SQL, RESTAURANT_GONE, RESTAURANT_NEEDS_SQL, deleteRestaurant, saveRestaurant, setRestaurantLike, saveItem, setPackingChecked, setPackingOwner, toggleHeart, updateComment, updateTrip, uploadCover,
 } from '../lib/repo'
-import type { Item, ItemInput, Member, PackingItem, TripInput, Voucher } from '../lib/types'
+import type { Item, ItemInput, Member, PackingItem, Restaurant, RestaurantInput, TripInput, Voucher } from '../lib/types'
 import { CostSummary } from './CostSummary'
 import { CoverCropper } from './CoverCropper'
 import { DayTabs } from './DayTabs'
@@ -25,11 +25,13 @@ import { Icon } from './Icon'
 import { ItemForm } from './ItemForm'
 import { ItemList, type ItemListProps } from './ItemList'
 import { DayEnd } from './DayEnd'
-import { CategoryBar } from './CategoryBar'
+import { CategoryBar, type ListPick } from './CategoryBar'
 import { CategoryList } from './CategoryList'
 import type { Category } from '../lib/category'
 import { OfflineBanner } from './OfflineBanner'
 import { PackingList } from './PackingList'
+import { RestaurantForm } from './RestaurantForm'
+import { RestaurantList } from './RestaurantList'
 import { TripSettings } from './TripSettings'
 import { VaultView } from './VaultView'
 import { VoucherSheet, type VoucherFields } from './VoucherSheet'
@@ -40,7 +42,7 @@ import { VisitJapanSheet } from './VisitJapanSheet'
 const DayMap = lazy(() => import('./DayMap').then((m) => ({ default: m.DayMap })))
 const PlaceSearch = lazy(() => import('./PlaceSearch').then((m) => ({ default: m.PlaceSearch })))
 
-type FormState = { mode: 'new'; category?: Category } | { mode: 'edit'; item: Item } | null
+type FormState = { mode: 'new'; category?: Category; prefill?: NonNullable<Parameters<typeof ItemForm>[0]['prefill']> } | { mode: 'edit'; item: Item } | null
 
 export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls: DecorUrls) => void }) {
   const data = useTripData()
@@ -60,9 +62,12 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
   const [coverState, setCoverState] = useState<{ path: string; url: string | null } | null>(null)
   const [uploading, setUploading] = useState(false)
   const [view, setView] = useState<'list' | 'map' | 'packing' | 'vault' | 'money'>('list')
-  // 목록에서 고른 종류 (null = 전체: 날짜별). 다른 탭에 다녀와도 남아 있음, 이 폰 화면에서만
-  const [category, setCategory] = useState<Category | null>(null)
-  const byCategory = view === 'list' && category !== null
+  // 목록에서 고른 종류 (null = 전체: 날짜별, 'restaurants' = 맛집 저장소). 다른 탭에 다녀와도 남아 있음, 이 폰 화면에서만
+  const [category, setCategory] = useState<ListPick>(null)
+  const restView = view === 'list' && category === 'restaurants'
+  const byCategory = view === 'list' && category !== null && !restView
+  // 맛집 저장·수정 창
+  const [restForm, setRestForm] = useState<{ initial?: Restaurant } | null>(null)
   // 바우처: 올리기·수정 창, 크게 보기
   const [voucherSheet, setVoucherSheet] = useState<
     { kind: 'new'; file: File; presetItemId: string | null } | { kind: 'edit'; voucher: Voucher } | null
@@ -215,6 +220,51 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
     onDelete: (id: string) => packingAction(() => deletePacking(id), '지우지 못했어요').catch(() => {}),
   }
 
+  /** 맛집 저장. 실패하면 알리고 다시 던져서 창의 입력이 남게 */
+  async function saveRest(input: RestaurantInput) {
+    try {
+      await saveRestaurant(input)
+    } catch (e) {
+      const m = e instanceof Error ? e.message : ''
+      if (m === RESTAURANT_GONE) {
+        alert('그 사이에 이 맛집이 지워졌어요')
+        setRestForm(null)
+        await data.reload()
+        return
+      }
+      alert(m === RESTAURANT_NEEDS_SQL ? RESTAURANT_NEEDS_SQL : '맛집을 저장하지 못했어요. 다시 시도해 주세요')
+      throw e
+    }
+    setRestForm(null)
+    await data.reload()
+  }
+
+  async function removeRest(r: Restaurant) {
+    if (!confirm(`"${r.name}" 맛집을 지울까요?`)) return
+    try {
+      await deleteRestaurant(r.id)
+      setRestForm(null)
+      await data.reload()
+    } catch {
+      alert('지우지 못했어요. 다시 시도해 주세요')
+    }
+  }
+
+  async function likeRest(id: string, on: boolean) {
+    try {
+      await setRestaurantLike(id, member, on)
+      await data.reload()
+    } catch (e) {
+      alert('하트를 보내지 못했어요')
+      throw e
+    }
+  }
+
+  /** 맛집 → 일정 추가 창 (이름·메모·위치·식사가 채워진 채로, 날짜는 보던 날) */
+  function scheduleRest(r: Restaurant) {
+    setForm({ mode: 'new', prefill: { place_name: r.name, memo: r.memo, lat: r.lat, lng: r.lng, google_place_id: r.google_place_id, category: 'food' } })
+  }
+
   /** 바우처 저장(새로 올리기 또는 수정). 실패하면 알리고 다시 던져서 창이 남게 */
   async function saveVoucher(f: VoucherFields) {
     const sheet = voucherSheet
@@ -303,7 +353,7 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
     <>
       <OfflineBanner offline={data.offline} savedAt={data.savedAt} />
       <HomeHeader now={now} trip={trip} coverUrl={cover} uploading={uploading} disabled={disabled} onPickPhoto={setCropFile} onOpenSettings={() => setSettingsOpen(true)} onOpenVisitJapan={() => setVjwOpen(true)} />
-      {!byCategory && <DayTabs days={days} selected={day} onSelect={setSelected} weather={weather} />}
+      {!byCategory && !restView && <DayTabs days={days} selected={day} onSelect={setSelected} weather={weather} />}
       <div className="view-toggle view-tabs" role="group" aria-label="보기">
         <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}><Icon name="list" />목록</button>
         <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}><Icon name="map" />지도</button>
@@ -318,10 +368,23 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
       )}
       {view === 'list' && <CategoryBar value={category} onChange={setCategory} />}
       {/* 날짜별 목록에선 비용 카드를 목록 뒤로 (시안처럼, 다음 일정이 먼저 보이게) */}
-      {!(view === 'list' && !byCategory) && <CostSummary dayItems={dayItems} allItems={tripItems} trip={trip} rate={rate} />}
-      {view === 'list' && (byCategory ? <CategoryList key={category} category={category} items={tripItems} days={days} {...listProps} /> : <ItemList key={day} items={dayItems} lead {...listProps} />)}
-      {view === 'list' && !byCategory && <CostSummary dayItems={dayItems} allItems={tripItems} trip={trip} rate={rate} />}
-      {view === 'list' && !byCategory && dayItems.length > 0 && (
+      {!(view === 'list' && !byCategory) && !restView && <CostSummary dayItems={dayItems} allItems={tripItems} trip={trip} rate={rate} />}
+      {restView && (
+        <RestaurantList
+          restaurants={data.restaurants}
+          items={tripItems}
+          days={days}
+          member={member}
+          disabled={disabled}
+          loadError={data.restaurantError}
+          onEdit={(r) => setRestForm({ initial: r })}
+          onLike={likeRest}
+          onSchedule={scheduleRest}
+        />
+      )}
+      {view === 'list' && !restView && (byCategory ? <CategoryList key={category} category={category as Category} items={tripItems} days={days} {...listProps} /> : <ItemList key={day} items={dayItems} lead {...listProps} />)}
+      {view === 'list' && !byCategory && !restView && <CostSummary dayItems={dayItems} allItems={tripItems} trip={trip} rate={rate} />}
+      {view === 'list' && !byCategory && !restView && dayItems.length > 0 && (
         <DayEnd
           index={days.indexOf(day)}
           total={days.length}
@@ -364,7 +427,11 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
       {view === 'packing' && <PackingList items={data.packing} disabled={disabled} loadError={data.packingError} {...packing} />}
       {(view === 'list' || view === 'map') && (
         <div className="add-float">
-          <button onClick={() => setForm({ mode: 'new', category: byCategory ? category! : undefined })} disabled={disabled} aria-label="일정 추가"><Icon name="plus" size={28} /></button>
+          {restView ? (
+            <button onClick={() => setRestForm({})} disabled={disabled} aria-label="맛집 저장"><Icon name="plus" size={28} /></button>
+          ) : (
+            <button onClick={() => setForm({ mode: 'new', category: byCategory ? (category as Category) : undefined })} disabled={disabled} aria-label="일정 추가"><Icon name="plus" size={28} /></button>
+          )}
         </div>
       )}
       {decorOpen && <DecorSheet member={member} disabled={disabled} onPick={pickDecor} onRemove={dropDecor} onClose={() => setDecorOpen(false)} />}
@@ -396,6 +463,23 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
           }}
         />
       )}
+      {restForm && (
+        <RestaurantForm
+          key={restForm.initial?.id ?? 'new'}
+          tripId={trip.id}
+          member={member}
+          initial={restForm.initial}
+          all={data.restaurants}
+          onSave={saveRest}
+          onDelete={restForm.initial ? () => removeRest(restForm.initial!) : undefined}
+          onClose={() => setRestForm(null)}
+          renderPlaceSearch={(onPick) => (
+            <Suspense fallback={null}>
+              <PlaceSearch onPick={onPick} near={near} />
+            </Suspense>
+          )}
+        />
+      )}
       {form && (
         <ItemForm
           trip={trip}
@@ -405,6 +489,7 @@ export function TripPage({ member, onDecor }: { member: Member; onDecor?: (urls:
           nextSortOrder={nextSortOrder(dayItems)}
           initial={form.mode === 'edit' ? form.item : undefined}
           defaultCategory={form.mode === 'new' ? (form.category ?? null) : null}
+          prefill={form.mode === 'new' ? form.prefill : undefined}
           allItems={data.items}
           onSave={save}
           onDelete={form.mode === 'edit' ? () => remove(form.item) : undefined}
