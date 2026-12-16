@@ -402,8 +402,9 @@ button[aria-pressed='false'] .hearts { color: var(--color-ink-2); }
   font-family: var(--font-display);
 }
 .btn-link:hover { background: var(--color-paper-2); }
-.place-search { flex-shrink: 0; border: var(--rule-hair) solid var(--color-field-edge); border-radius: var(--radius-input); overflow: hidden; background: var(--color-paper); }
-.place-search gmp-place-autocomplete { display: block; margin: calc(-1 * var(--space-3xs)); width: calc(100% + 2 * var(--space-3xs)); color-scheme: light; background-color: var(--color-paper); }
+/* 바깥 상자에 overflow: hidden을 두면 컴퓨터 크롬에서 추천 장소 목록이 잘려 안 보임 → 테두리는 검색 칸 자체에 */
+.place-search { flex-shrink: 0; border-radius: var(--radius-input); }
+.place-search gmp-place-autocomplete { display: block; width: 100%; color-scheme: light; background-color: var(--color-paper); border: var(--rule-hair) solid var(--color-field-edge); border-radius: var(--radius-input); }
 .place-search:focus-within { outline: 2px solid var(--color-focus); outline-offset: -1px; }
 .location-chip {
   display: flex; justify-content: space-between; align-items: center;
