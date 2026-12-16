@@ -1,6 +1,6 @@
 // 데이터베이스 읽기/쓰기. 함수 하나 = 쿼리 하나. 실패하면 throw.
 import { supabase } from './supabase'
-import type { Comment, Expense, Heart, Item, ItemInput, Member, PackingItem, Trip, TripInput, Voucher } from './types'
+import type { Comment, Expense, Heart, Item, ItemInput, Member, PackingItem, Restaurant, RestaurantInput, Trip, TripInput, Voucher } from './types'
 import type { Prepared } from './voucherFile'
 import type { Decor, DecorItem, DecorSlot } from './decor'
 
@@ -124,6 +124,42 @@ export async function setPackingOwner(id: string, owner: PackingItem['owner']): 
 
 export async function deletePacking(id: string): Promise<void> {
   check(await supabase.from('packing_items').delete().eq('id', id))
+}
+
+export const RESTAURANT_NEEDS_SQL = '맛집을 저장하려면 Supabase에서 011_restaurants.sql을 먼저 실행해야 해요'
+export const RESTAURANT_GONE = '이미 지워진 맛집이에요'
+
+/** 맛집 표가 아직 없다는 오류인지 (SQL 011 실행 전) */
+const missingRestaurants = (e: unknown) =>
+  e instanceof Error && /\brestaurants\b/.test(e.message) && /(does not exist|schema cache)/.test(e.message)
+
+/** 맛집 목록 (저장한 순서) */
+export async function listRestaurants(tripId: string): Promise<Restaurant[]> {
+  return check(await supabase.from('restaurants').select('*').eq('trip_id', tripId).order('created_at')) as Restaurant[]
+}
+
+/** 새 맛집은 추가, id가 있으면 수정. 표가 없으면 RESTAURANT_NEEDS_SQL */
+export async function saveRestaurant(input: RestaurantInput): Promise<Restaurant> {
+  const { id, ...fields } = input
+  try {
+    if (!id) return check(await supabase.from('restaurants').insert(fields).select().single()) as Restaurant
+    const rows = check(await supabase.from('restaurants').update(fields).eq('id', id).select()) as Restaurant[]
+    if (rows.length === 0) throw new Error(RESTAURANT_GONE)
+    return rows[0]
+  } catch (e) {
+    if (missingRestaurants(e)) throw new Error(RESTAURANT_NEEDS_SQL)
+    throw e
+  }
+}
+
+export async function deleteRestaurant(id: string): Promise<void> {
+  check(await supabase.from('restaurants').delete().eq('id', id))
+}
+
+/** 맛집 하트: 누른 사람 칸만 바꿈 (둘이 동시에 눌러도 서로 안 덮어씀) */
+export async function setRestaurantLike(id: string, member: Member, on: boolean): Promise<void> {
+  const field = member === 'a' ? { liked_a: on } : { liked_b: on }
+  check(await supabase.from('restaurants').update(field).eq('id', id))
 }
 
 /** 가계부 목록 */
@@ -344,9 +380,8 @@ export function subscribe(tripId: string, onChange: () => void, onReconnect?: ()
     channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange)
   }
   channel.subscribe(watch())
-  // 준비물은 따로: 표가 아직 없어도(SQL 실행 전) 다른 실시간 알림은 멀쩡하게
-  // 나중에 생긴 표(준비물·보관함)는 따로: 표가 아직 없어도(SQL 실행 전) 다른 실시간 알림은 멀쩡하게
-  const extras = ['packing_items', 'vouchers', 'expenses'].map((table) => {
+    // 나중에 생긴 표(준비물·보관함·가계부·맛집)는 따로: 표가 아직 없어도(SQL 실행 전) 다른 실시간 알림은 멀쩡하게
+  const extras = ['packing_items', 'vouchers', 'expenses', 'restaurants'].map((table) => {
     const ch = supabase.channel(`trip-${tripId}-${table}`)
     ch.on('postgres_changes', { event: '*', schema: 'public', table }, onChange)
     ch.subscribe(watch())

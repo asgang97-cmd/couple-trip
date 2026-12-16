@@ -49,6 +49,23 @@ export interface PackingItem {
   created_at: string
 }
 
+/** 저장해 둔 맛집 (날짜 없이 후보로). liked_a/liked_b = 밍석·밍하 하트 */
+export interface Restaurant {
+  id: string
+  trip_id: string
+  name: string
+  memo: string
+  lat: number | null
+  lng: number | null
+  google_place_id: string | null
+  created_by: Member
+  liked_a: boolean
+  liked_b: boolean
+  created_at: string
+}
+
+export type RestaurantInput = Omit<Restaurant, 'id' | 'created_at' | 'liked_a' | 'liked_b'> & { id?: string }
+
 /** 보관함의 예약 확인서·QR·바우처 */
 export interface Voucher {
   id: string
