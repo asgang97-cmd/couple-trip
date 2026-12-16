@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 import { loadSnapshot, saveSnapshot } from '../lib/offlineCache'
 import { TRIP, makeItem } from '../test-fixtures'
 import { memoryStorage } from '../test-utils'
-import type { Expense, PackingItem, Voucher } from '../lib/types'
+import type { Expense, PackingItem, Restaurant, Voucher } from '../lib/types'
 
 vi.mock('../lib/repo', () => ({}))
 const { useTripData } = await import('./useTripData')
@@ -21,6 +21,7 @@ function fakeRepo(itemsSequence: ReturnType<typeof makeItem>[][]) {
       listPacking: vi.fn(async (): Promise<PackingItem[]> => []),
       listVouchers: vi.fn(async (): Promise<Voucher[]> => []),
       listExpenses: vi.fn(async (): Promise<Expense[]> => []),
+      listRestaurants: vi.fn(async (): Promise<Restaurant[]> => []),
       subscribe: vi.fn((_id: string, cb: () => void) => {
         onChange = cb
         return unsubscribe
@@ -292,5 +293,46 @@ describe('useTripData 앱으로 돌아옴·재연결·오프라인 재시도', (
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('useTripData 맛집', () => {
+  const R: Restaurant = { id: 'r1', trip_id: TRIP.id, name: '이치란', memo: '', lat: 1, lng: 2, google_place_id: 'g', created_by: 'a', liked_a: false, liked_b: false, created_at: 'x' }
+  test('불러오고 저장본에도 남김', async () => {
+    const storage = memoryStorage()
+    const { repo } = fakeRepo([[]])
+    repo.listRestaurants.mockResolvedValue([R])
+    const { result } = renderHook(() => useTripData({ repo, storage }))
+    await waitFor(() => expect(result.current.restaurants).toEqual([R]))
+    expect(result.current.restaurantError).toBe(false)
+    expect(loadSnapshot(storage)?.restaurants).toEqual([R])
+  })
+  test('표가 아직 없으면(SQL 011 전) 오류가 아니라 빈 목록, 일정은 그대로', async () => {
+    const { repo } = fakeRepo([[makeItem()]])
+    repo.listRestaurants.mockRejectedValue(new Error("Could not find the table 'public.restaurants' in the schema cache"))
+    const { result } = renderHook(() => useTripData({ repo, storage: memoryStorage() }))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(result.current.items).toHaveLength(1)
+    expect(result.current.restaurants).toEqual([])
+    expect(result.current.restaurantError).toBe(false)
+    expect(result.current.offline).toBe(false)
+  })
+  test('잠깐 실패하면 이전 목록 유지 + restaurantError', async () => {
+    const { repo, fireChange } = fakeRepo([[], []])
+    repo.listRestaurants.mockResolvedValueOnce([R]).mockRejectedValueOnce(new Error('503'))
+    const { result } = renderHook(() => useTripData({ repo, storage: memoryStorage() }))
+    await waitFor(() => expect(result.current.restaurants).toEqual([R]))
+    act(() => fireChange())
+    await waitFor(() => expect(result.current.restaurantError).toBe(true))
+    expect(result.current.restaurants).toEqual([R])
+  })
+  test('맛집 없는 예전 저장본으로 오프라인 진입해도 빈 목록', async () => {
+    const storage = memoryStorage()
+    saveSnapshot({ trip: TRIP, items: [], hearts: [], comments: [], savedAt: 'x' }, storage)
+    const { repo } = fakeRepo([[]])
+    repo.fetchTrip.mockRejectedValue(new Error('offline'))
+    const { result } = renderHook(() => useTripData({ repo, storage }))
+    await waitFor(() => expect(result.current.offline).toBe(true))
+    expect(result.current.restaurants).toEqual([])
   })
 })

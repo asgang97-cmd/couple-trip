@@ -3,9 +3,9 @@ import { loadSnapshot, saveSnapshot } from '../lib/offlineCache'
 import * as realRepo from '../lib/repo'
 import { isMissingTableError } from '../lib/packing'
 import { onSessionRefreshed } from '../lib/session'
-import type { Comment, Expense, Heart, Item, PackingItem, Trip, Voucher } from '../lib/types'
+import type { Comment, Expense, Heart, Item, PackingItem, Restaurant, Trip, Voucher } from '../lib/types'
 
-type RepoLike = Pick<typeof realRepo, 'fetchTrip' | 'listItems' | 'listHearts' | 'listComments' | 'listPacking' | 'listVouchers' | 'listExpenses' | 'subscribe'>
+type RepoLike = Pick<typeof realRepo, 'fetchTrip' | 'listItems' | 'listHearts' | 'listComments' | 'listPacking' | 'listVouchers' | 'listExpenses' | 'listRestaurants' | 'subscribe'>
 
 const FOREGROUND_THROTTLE_MS = 8_000 // 앱으로 돌아올 때 다시 불러오기 최소 간격
 const OFFLINE_RETRY_MS = 30_000 // 오프라인 표시가 켜져 있는 동안 다시 시도 간격
@@ -22,6 +22,8 @@ export interface TripData {
   voucherError: boolean // 보관함 목록만 불러오지 못함 (보이는 목록은 이전 것)
   expenses: Expense[]
   expenseError: boolean // 가계부만 불러오지 못함 (보이는 목록은 이전 것)
+  restaurants: Restaurant[]
+  restaurantError: boolean // 맛집만 불러오지 못함 (보이는 목록은 이전 것)
   offline: boolean
   savedAt: string | null // 오프라인일 때 보여주는 데이터의 저장 시각
   reload: () => Promise<void>
@@ -38,7 +40,7 @@ export function useTripData(
   const storageRef = useRef(deps.storage ?? globalThis.localStorage)
   const onAuthRefreshRef = useRef(deps.onAuthRefresh ?? onSessionRefreshed)
   const [state, setState] = useState<Omit<TripData, 'reload'>>({
-    status: 'loading', trip: null, items: [], hearts: [], comments: [], packing: [], packingError: false, vouchers: [], voucherError: false, expenses: [], expenseError: false, offline: false, savedAt: null,
+    status: 'loading', trip: null, items: [], hearts: [], comments: [], packing: [], packingError: false, vouchers: [], voucherError: false, expenses: [], expenseError: false, restaurants: [], restaurantError: false, offline: false, savedAt: null,
   })
   // 요청 번호: 늦게 도착한 예전 응답이 새 응답을 덮어쓰지 않게
   const requestId = useRef(0)
@@ -46,18 +48,20 @@ export function useTripData(
   const lastPacking = useRef<PackingItem[] | null>(null)
   const lastVouchers = useRef<Voucher[] | null>(null)
   const lastExpenses = useRef<Expense[] | null>(null)
+  const lastRestaurants = useRef<Restaurant[] | null>(null)
 
   const reload = useCallback(async () => {
     const id = ++requestId.current
     const r = repoRef.current
     try {
       const trip = await r.fetchTrip()
-      const [items, hearts, comments, packing, vouchers, expenses] = await Promise.all([
+      const [items, hearts, comments, packing, vouchers, expenses, restaurants] = await Promise.all([
         r.listItems(trip.id), r.listHearts(trip.id), r.listComments(trip.id),
         // 준비물 표가 아직 없으면 빈 목록, 그 밖의 실패는 null (이전 목록 유지)
         r.listPacking(trip.id).catch((e): PackingItem[] | null => (isMissingTableError(e) ? [] : null)),
         r.listVouchers(trip.id).catch((e): Voucher[] | null => (isMissingTableError(e, 'vouchers') ? [] : null)),
         r.listExpenses(trip.id).catch((e): Expense[] | null => (isMissingTableError(e, 'expenses') ? [] : null)),
+        r.listRestaurants(trip.id).catch((e): Restaurant[] | null => (isMissingTableError(e, 'restaurants') ? [] : null)),
       ])
       if (id !== requestId.current) return
       const savedAt = new Date().toISOString()
@@ -70,17 +74,20 @@ export function useTripData(
       const expenseError = expenses === null
       const keptExpenses = expenses ?? lastExpenses.current ?? loadSnapshot(storageRef.current)?.expenses ?? []
       if (expenses) lastExpenses.current = expenses
-      saveSnapshot({ trip, items, hearts, comments, packing: keptPacking, vouchers: keptVouchers, expenses: keptExpenses, savedAt }, storageRef.current)
+      const restaurantError = restaurants === null
+      const keptRestaurants = restaurants ?? lastRestaurants.current ?? loadSnapshot(storageRef.current)?.restaurants ?? []
+      if (restaurants) lastRestaurants.current = restaurants
+      saveSnapshot({ trip, items, hearts, comments, packing: keptPacking, vouchers: keptVouchers, expenses: keptExpenses, restaurants: keptRestaurants, savedAt }, storageRef.current)
       setState({
         status: 'ready', trip, items, hearts, comments, packing: keptPacking, packingError,
-        vouchers: keptVouchers, voucherError, expenses: keptExpenses, expenseError, offline: false, savedAt,
+        vouchers: keptVouchers, voucherError, expenses: keptExpenses, expenseError, restaurants: keptRestaurants, restaurantError, offline: false, savedAt,
       })
     } catch {
       if (id !== requestId.current) return
       setState((s) => {
         if (s.status === 'ready') return { ...s, offline: true } // 보던 화면 유지
         const snap = loadSnapshot(storageRef.current)
-        if (snap) return { status: 'ready', ...snap, packing: snap.packing ?? [], packingError: false, vouchers: snap.vouchers ?? [], voucherError: false, expenses: snap.expenses ?? [], expenseError: false, offline: true }
+        if (snap) return { status: 'ready', ...snap, packing: snap.packing ?? [], packingError: false, vouchers: snap.vouchers ?? [], voucherError: false, expenses: snap.expenses ?? [], expenseError: false, restaurants: snap.restaurants ?? [], restaurantError: false, offline: true }
         return { ...s, status: 'error' }
       })
     }
